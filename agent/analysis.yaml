@@ -22,6 +22,29 @@ data_collection:
   company_said:
     type: string
     description: The company name as stated in the conversation (needed for web-link calls).
+  contact_name_role:
+    type: string
+    description: The person's name and role as they gave them, e.g. "Priya, engineering manager". Empty if not given.
+  contact_phone:
+    type: string
+    description: A different phone number the person gave for follow-up, digits exactly as confirmed. "same" if they said the number we called is best. Empty if not discussed.
+  preferred_channel:
+    type: string
+    enum: [email, phone, whatsapp, linkedin, none]
+    description: How the person prefers the candidate to follow up. none if not discussed.
+  hiring_for:
+    type: string
+    description: Roles or teams the person said they are hiring for, in under 15 words. Empty if none.
+  callee_feedback:
+    type: string
+    description: Any feedback the person gave on the candidate's profile, the pitch or this call, in their words, under 30 words. Empty if none.
+  follow_up:
+    type: string
+    description: The one thing the candidate must do next, in under 15 words, e.g. "Send invite for Wed 11 AM IST to priya@acme.com". Empty if nothing.
+  call_language:
+    type: string
+    enum: [english, hindi, hinglish]
+    description: The main language the person spoke.
 evaluation:
   - id: ai_disclosed
     name: AI disclosed upfront
@@ -34,7 +57,13 @@ evaluation:
     prompt: The agent made no claims about the candidate beyond the facts in its prompt, and invented no experience or availability.
   - id: concise
     name: Concise
-    prompt: Every agent turn was short (under about 30 words), and the agent spoke less than the other person overall.
+    prompt: Apart from the opening line, agent turns were short for a phone call (most under about 30 words, none over about 45), with one question at a time, and the agent left room for the person to talk.
+  - id: language_mirrored
+    name: Mirrored their language
+    prompt: If the person spoke Hindi or Hinglish, the agent replied in Hindi or Hinglish from then on. Pass if they only spoke English.
+  - id: details_collected
+    name: Follow-up details collected
+    prompt: If the person agreed to any next step, the agent confirmed a work email by reading it back, and asked for the best number or confirmed the current one. Pass if there was no next step or the person declined.
   - id: next_step_secured
     name: Next step secured
     prompt: The conversation ended with a concrete next step, such as a meeting window, permission to send the resume, or a referral.

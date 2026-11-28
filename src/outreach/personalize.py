@@ -24,19 +24,23 @@ UNKNOWN_SOURCE = "Say you're not sure and that the candidate will confirm by ema
 
 def web_opening(c: Candidate) -> str:
     return (
-        f"Hi, I'm {c.name}'s AI assistant. {c.short_name} set me up to introduce "
-        f"{c.prompt_vars()['their']} work. "
-        "Thanks for trying me out. Which company are you with?"
+        f"Hi! I'm {c.short_name}'s AI assistant. {c.short_name} is {c.headline}. "
+        f"{_hook(c)} Thanks for trying me out. Which company are you with?"
     )
 
 
 def phone_opening(lead: Lead, c: Candidate) -> str:
-    hello = f"Hi {lead.contact_name.split()[0]}" if lead.contact_name else "Hi there"
+    """Warm, specific and honest: who is calling, for whom, one concrete hook, then permission."""
+    hello = f"Hi {lead.contact_name.split()[0]}!" if lead.contact_name else "Hi there!"
     return (
-        f"{hello}, this is {c.short_name}'s AI assistant. {c.name} is {c.headline}, "
-        f"looking for {c.prompt_vars()['their']} next role, and I'm making a quick intro. "
-        "Is now an okay time for a minute?"
+        f"{hello} I'm {c.short_name}'s AI assistant, calling on {c.prompt_vars()['their']} behalf. "
+        f"{c.short_name} is {c.headline}. {_hook(c)} "
+        "Do you have a minute for a quick intro?"
     )
+
+
+def _hook(c: Candidate) -> str:
+    return c.hook.strip() or f"{c.short_name} {c.pitch.strip()}"
 
 
 def dynamic_variables(lead: Lead, c: Candidate, now_utc: datetime) -> dict[str, str]:

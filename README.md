@@ -45,7 +45,8 @@ outreach plan                             # who is callable now, and why others 
 outreach call --limit 5                   # dry run; add --confirm to dial
 outreach sync                             # pull outcomes after calls finish
 outreach invites --link <talk-to-link>    # invite emails for leads we must not cold-call
-outreach report                           # funnel, agent quality, follow-ups
+outreach report                           # funnel, agent quality, follow-ups, feedback
+outreach export                           # contacts sheet: email, number, slot, feedback (CSV)
 ```
 
 `pytest` and `ruff check .` run in CI.
@@ -55,7 +56,7 @@ outreach report                           # funnel, agent quality, follow-ups
 ```
 agent/        system prompt, first message, analysis schema (the agent as code)
 config/       candidate facts and settings (examples committed, real files ignored)
-src/outreach/ config, models, leads, compliance, personalize, store, pipeline, report, cli
+src/outreach/ config, models, leads, compliance, personalize, store, pipeline, report, export, cli
 docs/         architecture, playbook, compliance, setup
 tests/        policy gate, leads, personalization, agent payload, reporting
 ```

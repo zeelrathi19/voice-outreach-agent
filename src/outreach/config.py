@@ -60,6 +60,10 @@ class Candidate(BaseModel):
     last_role_end: str
     facts: str
     pitch: str
+    # One spoken sentence for the opening, e.g. "She's shipped live video AI."
+    hook: str = ""
+    # Two or three project stories the agent can tell in a sentence or two each.
+    stories: str = ""
     availability: str = "on weekdays between 11 AM and 6 PM India time"
     # Contact details are shared on calls only when the candidate has said yes.
     share_contact: bool = False
@@ -92,8 +96,8 @@ class Candidate(BaseModel):
             )
         _, their = PRONOUNS[self.pronoun]
         return (
-            f"- If they ask for {n}'s number or email, say {n} will email them today "
-            f"from {their} own address, and collect their work email."
+            f"- If they ask for {n}'s number or email, don't give either. Say {n} will email "
+            f"them today from {their} own address, then ask for their work email and spell it back."
         )
 
 

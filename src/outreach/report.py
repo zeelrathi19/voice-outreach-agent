@@ -42,11 +42,19 @@ def digest(attempts: list[Attempt]) -> str:
     if positive:
         lines += ["", "## Follow up today"]
         for a in positive:
-            extra = (
-                a.data.get("contact_email")
-                or a.data.get("meeting_window")
-                or a.data.get("referral")
-            )
-            suffix = f", {extra}" if extra else ""
-            lines.append(f"- {a.lead_key}: {a.outcome.value}{suffix}")
+            d = a.data
+            parts = [
+                a.outcome.value,
+                d.get("contact_name_role"),
+                d.get("contact_email"),
+                d.get("meeting_window"),
+                d.get("follow_up") or d.get("referral"),
+            ]
+            lines.append(f"- {a.lead_key}: " + ", ".join(p for p in parts if p))
+
+    feedback = [(a.lead_key, a.data.get("callee_feedback")) for a in done]
+    feedback = [(key, text) for key, text in feedback if text]
+    if feedback:
+        lines += ["", "## What they said about the profile"]
+        lines += [f"- {key}: {text}" for key, text in feedback]
     return "\n".join(lines) + "\n"

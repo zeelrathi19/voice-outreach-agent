@@ -1,4 +1,4 @@
-"""Command line: `outreach plan | agent | call | sync | invites | report`.
+"""Command line: `outreach plan | agent | call | sync | invites | report | export`.
 
 Nothing is dialled without `call --confirm`. Plans and dry runs are the default.
 """
@@ -9,11 +9,13 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 
 from . import pipeline
 from .agent_config import build_payload
 from .config import env, load_candidate, load_settings
 from .elevenlabs import ElevenLabs
+from .export import rows, write_csv
 from .leads import load_leads, score
 from .personalize import invite_email
 from .report import digest
@@ -36,6 +38,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     i.add_argument("--link", required=True, help="the agent's shareable talk-to link")
     sub.add_parser("report", help="funnel, agent quality and follow-ups")
+    x = sub.add_parser("export", help="write the contacts sheet (emails, numbers, feedback) as CSV")
+    x.add_argument("--out", default="data/contacts.csv")
     args = p.parse_args(argv)
 
     settings, candidate = load_settings(), load_candidate()
@@ -95,6 +99,11 @@ def main(argv: list[str] | None = None) -> int:
 
     elif args.cmd == "report":
         print(digest(store.all()))
+
+    elif args.cmd == "export":
+        data = rows(store.all(), leads)
+        write_csv(Path(args.out), data)
+        print(f"wrote {len(data)} rows to {args.out}")
     return 0
 
 

@@ -93,6 +93,9 @@ def apply_analysis(attempt: Attempt, convo: dict) -> Attempt:
     """Map an ElevenLabs conversation's analysis onto our attempt record."""
     analysis = convo.get("analysis") or {}
     data = {k: v.get("value") for k, v in (analysis.get("data_collection_results") or {}).items()}
+    called = ((convo.get("metadata") or {}).get("phone_call") or {}).get("external_number")
+    if called:
+        data["called_number"] = called
     evaluation = {
         k: v.get("result") for k, v in (analysis.get("evaluation_criteria_results") or {}).items()
     }

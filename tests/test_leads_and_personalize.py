@@ -66,3 +66,31 @@ def test_digest_flags_weak_criteria():
     out = digest([a])
     assert "Positive (meeting, resume or referral): 1" in out
     assert "concise: 0% of 1  <- review the prompt" in out and "only senior roles" in out
+
+
+def test_opening_uses_hook(warm_in, candidate):
+    candidate.hook = "They've shipped live video AI."
+    v = dynamic_variables(warm_in, candidate, WED_11_IST)
+    assert "They've shipped live video AI." in v["opening"] and v["opening"].endswith("intro?")
+
+
+def test_contacts_export_prefers_given_number(warm_in):
+    from outreach.export import rows
+
+    convo = {
+        "analysis": {
+            "data_collection_results": {
+                "outcome": {"value": "meeting_booked"},
+                "contact_email": {"value": "priya@acme.test"},
+                "contact_phone": {"value": "same"},
+                "callee_feedback": {"value": "Strong CV work, light on MLOps"},
+            }
+        },
+        "metadata": {"call_duration_secs": 120, "phone_call": {"external_number": "+919800000000"}},
+    }
+    a = apply_analysis(Attempt(lead_key=warm_in.key, started_at=WED_11_IST), convo)
+    [row] = rows([a], [warm_in])
+    assert row["company"] == "Acme Vision" and row["phone"] == "+919800000000"
+    assert row["email"] == "priya@acme.test" and "MLOps" in row["feedback"]
+    a.data["contact_phone"] = "+919811111111"
+    assert rows([a], [warm_in])[0]["phone"] == "+919811111111"

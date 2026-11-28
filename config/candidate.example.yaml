@@ -10,6 +10,10 @@ facts: |
   - Built offline LLM extraction with LangChain, local models and schema-validated output; previously a RAG assistant with FAISS.
   - Strong Python and FastAPI; ships end to end, from data to API to review tools.
 pitch: ships production CV and LLM systems end to end.
+hook: They've shipped a production OCR pipeline and real-time video detection.  # one spoken sentence
+stories: |
+  - OCR pipeline: reads 20+ document formats, served through FastAPI with a review tool.
+  - Live video: real-time multi-camera detection with YOLO.
 pronoun: they  # she, he or they
 availability: on weekdays between 11 AM and 6 PM India time
 # Keep false until the candidate agrees to have the agent give out their contact details.

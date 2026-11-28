@@ -11,14 +11,15 @@ Credentials never go into this repo, a chat or a script argument.
 
 ## 2. Clone the candidate's voice (Zeel)
 A clone needs the voice owner's own recording and consent, so Zeel does this from her account.
-1. In ElevenLabs, open **Voices**, add an **Instant Voice Clone**, and upload 1 to 2 minutes of clean speech: about half English and half Hindi or Hinglish, read naturally.
-2. Confirm the consent prompt, name the voice, and share its voice id.
-3. Deploy it with `outreach agent --voice-id <id> --deploy`.
+1. Record 1 to 2 minutes of clean speech on a phone in a quiet room: about half English and half Hindi or Hinglish, spoken the way she talks on calls (not read flatly). Talking through her own projects works well.
+2. In ElevenLabs, open **Voices**, add an **Instant Voice Clone**, and upload the recording.
+3. Confirm the consent prompt, name the voice, and share its voice id.
+4. Deploy it with `outreach agent --voice-id <id> --deploy`.
 
 The cloned voice changes nothing about disclosure: the agent still says in its first turn that it is an AI assistant, and never claims to be the candidate.
 
 ## 3. Languages
-English is the default. The language detection tool switches to Hindi when the callee speaks it, and the prompt mirrors Hinglish while keeping technical words in English. English runs on `eleven_flash_v2`; the Hindi preset switches TTS to `eleven_flash_v2_5`.
+English is the default. As soon as the callee speaks Hindi or Hinglish, the prompt tells the agent to call the language detection tool, which switches the call to Hindi; replies are written in Devanagari with technical words kept in English, which the multilingual voice model pronounces naturally. A regression test replays a real mid-call switch. English runs on `eleven_flash_v2`; the Hindi preset switches TTS to `eleven_flash_v2_5`.
 
 ## 4. Spending credits carefully
 | Lever | Setting |
@@ -29,5 +30,8 @@ English is the default. The language detection tool switches to Hindi when the c
 | Regression tests | run once per change (`repeat_count` 1), not per call |
 | Volume | daily cap of 10 dials, pilot batches only after explicit approval |
 
-## 5. Sharing contact details
+## 5. What gets collected on each call
+After every call ElevenLabs extracts: outcome, interest, the callee's name and role, work email (spelled back on the call), best number (or "same"), preferred channel, meeting slot, roles they hire for, their feedback on the profile, objection, referral, language and the one follow-up action. `outreach sync` stores it, `outreach report` lists follow-ups and feedback, and `outreach export` writes `data/contacts.csv` (gitignored) for a spreadsheet.
+
+## 6. Sharing contact details
 `share_contact` in `config/candidate.yaml` stays `false` until the candidate agrees. While it is off, the agent offers an email from the candidate instead of giving out a number or address.
