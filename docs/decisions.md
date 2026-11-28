@@ -4,6 +4,10 @@ Newest first. Each entry: what was decided, why, and what it costs.
 
 | Date | Decision | Why | Trade-off |
 |---|---|---|---|
+| 2026-11-28 | Agenda step after the day is set: one-line proposal, then "anything to cover, or a first interview round?" | A meeting with a stated purpose is easier to accept and prepares the candidate | One more turn per booked call |
+| 2026-11-28 | Country, time zone and local date per call; greeting and days in their time | Calls go abroad; "Tuesday morning" must mean their morning | Prompt budget raised from 7,000 to 7,500 characters |
+| 2026-11-28 | Defer unknowns to an email or call, logged as `open_questions` | Guessing breaks trust; a promised answer is a second touchpoint | Needs a human follow-up |
+| 2026-11-28 | Never say "the real me"; the profile-feedback question became an optional light question | Both sounded odd on a live call | Less profile feedback collected |
 | 2026-11-28 | Opening says "<name>'s AI twin" instead of "an AI version of me" | The old line sounded awkward; disclosure itself stays | |
 | 2026-11-28 | Call limit raised from 200 s to 600 s | A conversation that is going well should never be cut off | A stuck call costs more; the 15 s silence hang-up still ends dead calls |
 | 2026-11-28 | Confirm a researched email instead of asking callers to spell one | Spelled addresses mis-transcribe; a yes to a known address is reliable | Needs an address or domain per lead; sync flags unclear ones |

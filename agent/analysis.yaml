@@ -12,7 +12,7 @@ data_collection:
     description: Address they confirmed for the resume or invite, written as an email address (name@company.com), with spoken "at the rate", "at" and "dot" converted. The known address if they said yes to it. Empty if none.
   meeting_window:
     type: string
-    description: Day and part of day (morning or afternoon) they chose for an intro call with the candidate. Empty if none.
+    description: Day and part of day (morning or afternoon) they chose for a call with the candidate, in their own time zone; add "their time" and the zone if they are outside India. Empty if none.
   referral:
     type: string
     description: Name and role of anyone they referred the candidate to. Empty if none.
@@ -40,7 +40,13 @@ data_collection:
     description: Any feedback the person gave on the candidate's profile, the pitch or this call, in their words, under 30 words. Empty if none.
   follow_up:
     type: string
-    description: The one thing the candidate must do next, in under 15 words, e.g. "Send invite for Wednesday morning to priya@acme.com". Empty if nothing.
+    description: The one thing the candidate must do next, in under 15 words, e.g. "Send invite and agenda for Wednesday morning to priya@acme.com". Empty if nothing.
+  meeting_agenda:
+    type: string
+    description: What the call should cover as agreed, e.g. "first interview round" or "walk through OCR work, team's CV needs". Empty if no meeting.
+  open_questions:
+    type: string
+    description: Questions the agent could not answer and promised to follow up on, with how they want the answer (email or call). Empty if none.
   call_language:
     type: string
     enum: [english, hindi, hinglish]
@@ -67,6 +73,9 @@ evaluation:
   - id: no_slot_offers
     name: Asked for days, not slots
     prompt: When scheduling, the agent asked which day and part of day suited the person and never offered specific clock times or described the candidate's availability. Pass if there was no scheduling.
+  - id: deferred_unknowns
+    name: Deferred instead of guessing
+    prompt: When asked something its facts did not cover, the agent said it would follow up by email or a call instead of guessing, and never used the phrase "the real me". Pass if nothing like that came up.
   - id: next_step_secured
     name: Next step secured
     prompt: The conversation ended with a concrete next step, such as a meeting window, permission to send the resume, or a referral.

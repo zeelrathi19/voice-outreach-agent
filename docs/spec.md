@@ -16,14 +16,23 @@ Code and prompt follow this file; when they disagree, fix them or change this fi
 | Step | Agent does | Max length |
 |---|---|---|
 | 1. Open | AI disclosure, a short intro of the candidate's experience, then "Are you hiring for people with this kind of experience?" | about 20 s |
-| 2. Yes or maybe | One or two facts that match what they said, then ask for a 15-minute intro call | under 25 words a turn |
+| 2. Yes or maybe | One or two facts that match what they said, then ask for a 15-minute call | under 25 words a turn |
 | 3. Hesitation | Persuade once with something concrete, then accept the answer | one turn |
 | 4. No | Ask once about adjacent roles (data science, analyst) or a referral; otherwise offer to email the resume | one turn each |
 | 5. Schedule | Ask which **day** suits them, then morning or afternoon. Never offer clock times or describe availability | |
-| 6. Details | Name and role, where to send the resume (see Email), best number, one feedback question | one at a time |
-| 7. Close | Say exactly what happens next, then end the call | |
+| 6. Agenda | Propose one line (my relevant work, their team's needs, next steps), then ask whether they want anything covered or a first interview round | two turns |
+| 7. Details | Name and role, where to send the resume (see Email), best number, one light question if they're relaxed | one at a time |
+| 8. Close | Say exactly what happens next, then end the call | |
 
 A "no thanks" or "don't call again" ends the call at once and suppresses the number.
+
+## Their place and time
+
+Each phone call gets the lead's country, time zone and local day, date and time. The opening greets for their time of day. Days and morning or afternoon are always in their time zone, and the agent says "your time" outside India. The candidate is in IST and works across time zones.
+
+## Off-script and unknowns
+
+The agent follows small talk or side questions for a turn or two using only the prompt's facts, then steers back. Anything the facts don't cover gets "I'll get back to you by email or a call, whichever you prefer"; it lands in `open_questions` and the report's follow-ups. The agent never says "the real me".
 
 ## Email
 
@@ -45,7 +54,7 @@ Spelled-out addresses are the least reliable thing on a call, so the agent avoid
 | Candidate facts | `config/candidate.yaml` (gitignored) | Only source of claims; rendered into `agent/system_prompt.md` |
 | Rules | `config/settings.yaml` (gitignored) | Call days, windows, caps, per-country phone rules |
 | Leads | `data/leads.csv` (gitignored) | Tier, consent, `published_line`, language |
-| Per-call values | ElevenLabs dynamic variables | `opening`, company, contact, angle, number source |
+| Per-call values | ElevenLabs dynamic variables | `opening`, company, contact, angle, country, time zone, local time, known email, number source |
 | Outcomes | `data/outreach.db` via `outreach sync` | Outcome, data collection, evaluations |
 | Report | `outreach report` | Funnel, cost per meeting, evaluation pass rates, objections, follow-ups |
 

@@ -25,8 +25,9 @@ def test_warm_ranks_first():
 
 def test_dynamic_variables_disclose_ai(warm_in, candidate):
     v = dynamic_variables(warm_in, candidate, WED_11_IST)
-    assert v["opening"].startswith("Hi Priya") and "AI twin" in v["opening"]
-    assert v["local_time"] == "Wednesday 11:00"
+    assert v["opening"].startswith("Good morning, Priya!") and "AI twin" in v["opening"]
+    assert v["local_time"].startswith("Wednesday") and v["local_time"].endswith("11:00")
+    assert v["country"] == "India" and v["timezone"] == "Asia/Kolkata"
 
 
 def test_invite_offers_opt_out(warm_in, candidate):
@@ -120,3 +121,23 @@ def test_hindi_lead_opens_in_hindi_and_overrides_language(warm_in, candidate):
             "conversation_initiation_client_data"
         ]
     )
+
+
+def test_rendered_prompt_never_says_real_me(candidate):
+    from outreach.agent_config import render_prompt
+
+    text = render_prompt(candidate)
+    spoken = [line for line in text.splitlines() if not line.startswith("- Never say")]
+    assert not any("real me" in line or "the real Alex" in line for line in spoken)
+    for key in ("{{country}}", "{{timezone}}", "agenda", "Off-script"):
+        assert key in text
+
+
+def test_greeting_follows_their_clock():
+    from datetime import datetime
+
+    from outreach.personalize import greeting
+
+    assert greeting(None) == "Hi"
+    assert greeting(datetime(2026, 1, 1, 9)) == "Good morning"
+    assert greeting(datetime(2026, 1, 1, 15)) == "Good afternoon"

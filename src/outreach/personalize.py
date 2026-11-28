@@ -17,9 +17,17 @@ WEB_DEFAULTS = {
     "role_hint": "ML engineer",
     "why_fit": "They chose to hear the pitch; ask which company they are with.",
     "local_time": "unknown",
+    "country": "unknown",
+    "timezone": "unknown",
     "number_source": "They opened the web link themselves, so no number was used.",
     "known_email": "none",
     "email_domain": "none",
+}
+
+COUNTRIES = {
+    "IN": "India", "US": "United States", "GB": "United Kingdom", "AE": "United Arab Emirates",
+    "SG": "Singapore", "DE": "Germany", "NL": "Netherlands", "CA": "Canada", "AU": "Australia",
+    "FR": "France", "IE": "Ireland", "SA": "Saudi Arabia",
 }
 
 UNKNOWN_SOURCE = "Say you're not sure and that the candidate will confirm by email."
@@ -32,7 +40,14 @@ def web_opening(c: Candidate) -> str:
     )
 
 
-def phone_opening(lead: Lead, c: Candidate) -> str:
+def greeting(local: datetime | None) -> str:
+    """'Good morning' and so on in the recipient's own time; plain 'Hi' if unknown."""
+    if local is None:
+        return "Hi"
+    return "Good morning" if local.hour < 12 else "Good afternoon" if local.hour < 17 else "Hi"
+
+
+def phone_opening(lead: Lead, c: Candidate, local: datetime | None = None) -> str:
     """Disclosed AI twin, first person: who, a 20-second intro, then the one question."""
     first = lead.contact_name.split()[0] if lead.contact_name else ""
     if lead.language == "hi" and c.hindi_intro:
@@ -41,7 +56,8 @@ def phone_opening(lead: Lead, c: Candidate) -> str:
             f"{hello} मैं {c.name} की AI twin बोल रही हूँ, उन्हीं की आवाज़ में। "
             f"{c.hindi_intro.strip()} क्या आप इस तरह के experience वाले लोगों को hire कर रहे हैं?"
         )
-    hello = f"Hi {first}!" if first else "Hi there!"
+    hi = greeting(local)
+    hello = f"{hi}, {first}!" if first else f"{hi}!" if hi != "Hi" else "Hi there!"
     return (
         f"{hello} This is {c.name}'s AI twin, calling in {c.their} own voice. "
         f"{c.intro.strip()} Are you hiring for people with this kind of experience?"
@@ -66,11 +82,13 @@ def dynamic_variables(lead: Lead, c: Candidate, now_utc: datetime) -> dict[str, 
         "role_hint": lead.role_hint,
         "why_fit": lead.why_fit
         or f"{lead.company} builds in an area close to {c.short_name}'s work.",
-        "local_time": local.strftime("%A %H:%M"),
+        "local_time": local.strftime("%A %d %B, %H:%M"),
+        "country": COUNTRIES.get(lead.country, lead.country),
+        "timezone": lead.timezone,
         "number_source": lead.source or UNKNOWN_SOURCE,
         "known_email": lead.email or "none",
         "email_domain": email_domain(lead) or "none",
-        "opening": phone_opening(lead, c),
+        "opening": phone_opening(lead, c, local),
     }
 
 

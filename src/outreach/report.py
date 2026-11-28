@@ -64,6 +64,8 @@ def digest(attempts: list[Attempt], credits_per_second: float = CREDITS_PER_SECO
                 d.get("contact_email"),
                 d.get("email_check"),
                 d.get("meeting_window"),
+                d.get("meeting_agenda") and f"agenda: {d['meeting_agenda']}",
+                d.get("open_questions") and f"owe answer: {d['open_questions']}",
                 d.get("follow_up") or d.get("referral"),
             ]
             lines.append(f"- {a.lead_key}: " + ", ".join(p for p in parts if p))

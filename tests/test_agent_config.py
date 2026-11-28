@@ -35,4 +35,4 @@ def test_prompt_is_first_person_twin_without_slot_offers():
 
     text = render_prompt(load_candidate())
     assert "AI twin" in text and "Never offer times" in text
-    assert "${" not in text and len(text) < 7000  # lean prompt keeps every turn cheap
+    assert "${" not in text and len(text) < 7500  # lean prompt, cheap turns
