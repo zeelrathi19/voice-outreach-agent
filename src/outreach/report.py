@@ -6,8 +6,11 @@ from collections import Counter
 
 from .models import Attempt, Outcome
 
+# Measured on the pilot test call: 166 s cost 1338 credits (about 8 per second).
+CREDITS_PER_SECOND = 8
 
-def digest(attempts: list[Attempt]) -> str:
+
+def digest(attempts: list[Attempt], credits_per_second: float = CREDITS_PER_SECOND) -> str:
     done = [a for a in attempts if a.outcome is not Outcome.PENDING]
     talked = [a for a in done if a.duration_s >= 30 and a.outcome is not Outcome.VOICEMAIL]
     positive = [a for a in done if a.outcome.positive]
@@ -18,6 +21,18 @@ def digest(attempts: list[Attempt]) -> str:
         f"- Real conversations (30s+): {len(talked)}",
         f"- Positive (meeting, resume or referral): {len(positive)}"
         + (f" ({len(positive) / len(talked):.0%} of conversations)" if talked else ""),
+    ]
+
+    seconds = sum(a.duration_s for a in attempts)
+    credits = seconds * credits_per_second
+    meetings = sum(a.outcome is Outcome.MEETING_BOOKED for a in done)
+    lines += ["", "## Cost (estimated)"]
+    lines += [
+        f"- Talk time: {seconds} s, about {credits:,.0f} credits",
+        f"- Per positive outcome: {credits / len(positive):,.0f} credits" if positive
+        else "- Per positive outcome: none yet",
+        f"- Per meeting booked: {credits / meetings:,.0f} credits" if meetings
+        else "- Per meeting booked: none yet",
     ]
 
     lines += ["", "## Outcomes"]

@@ -26,4 +26,13 @@ def test_contact_details_stay_private_until_allowed(candidate):
 
 def test_pronouns_render(candidate):
     she = candidate.model_copy(update={"pronoun": "she"})
-    assert "her next role" in render_prompt(she)
+    assert "in her own cloned voice" in render_prompt(she)
+
+
+def test_prompt_is_first_person_twin_without_slot_offers():
+    from outreach.agent_config import render_prompt
+    from outreach.config import load_candidate
+
+    text = render_prompt(load_candidate())
+    assert "AI twin" in text and "Never offer times" in text
+    assert "${" not in text and len(text) < 7000  # lean prompt keeps every turn cheap

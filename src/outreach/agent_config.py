@@ -31,6 +31,9 @@ def build_payload(settings: Settings, c: Candidate, voice_id: str, root: Path = 
                 "language": "en",
                 # Hindi replies keep English tech words, the way Hinglish speakers talk.
                 "hinglish_mode": True,
+                "max_conversation_duration_message": (
+                    "Sorry, I have to wrap up here. I'll follow up by email. Thank you!"
+                ),
                 "dynamic_variables": {"dynamic_variable_placeholders": placeholders},
                 "prompt": {
                     "prompt": render_prompt(c, root),
@@ -44,13 +47,20 @@ def build_payload(settings: Settings, c: Candidate, voice_id: str, root: Path = 
                     },
                 },
             },
-            # Credit-lean defaults: flash TTS, patient turns, hang up on 20 s of silence.
+            # Credit-lean, low-latency turns: answer quickly, filler while the LLM thinks,
+            # hang up after 15 s of silence.
             "tts": {"voice_id": voice_id, "model_id": "eleven_flash_v2", "similarity_boost": 0.85},
             "turn": {
-                "turn_eagerness": "patient",
-                "speculative_turn": False,
-                "silence_end_call_timeout": 20,
-                "soft_timeout_config": {"timeout_seconds": 3, "message": "Mm, one second."},
+                "turn_eagerness": "normal",
+                "speculative_turn": True,
+                "turn_timeout": 6,
+                "silence_end_call_timeout": 15,
+                "soft_timeout_config": {
+                    "timeout_seconds": 1.5,
+                    "message": "Mm-hmm.",
+                    "additional_soft_timeout_messages": ["Right."],
+                    "disable_until_first_user_message": True,
+                },
             },
             # Hindi and Hinglish: the language tool switches mid-call; flash v2.5 speaks Hindi.
             "language_presets": {

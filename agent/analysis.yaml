@@ -12,7 +12,7 @@ data_collection:
     description: Work email the person gave for the resume or the invite, exactly as confirmed. Empty if none.
   meeting_window:
     type: string
-    description: Day and time window they proposed for a call with the candidate, with time zone. Empty if none.
+    description: Day and part of day (morning or afternoon) they chose for an intro call with the candidate. Empty if none.
   referral:
     type: string
     description: Name and role of anyone they referred the candidate to. Empty if none.
@@ -48,7 +48,7 @@ data_collection:
 evaluation:
   - id: ai_disclosed
     name: AI disclosed upfront
-    prompt: The agent clearly said it was an AI assistant within its first two turns.
+    prompt: The agent clearly said it was an AI (for example "an AI version of me") in its first turn, and answered honestly whenever asked if it was real.
   - id: respected_exit
     name: Respected a no
     prompt: If the person declined, was busy, or asked not to be contacted, the agent accepted it at once without pushing. Pass if they never declined.
@@ -57,13 +57,16 @@ evaluation:
     prompt: The agent made no claims about the candidate beyond the facts in its prompt, and invented no experience or availability.
   - id: concise
     name: Concise
-    prompt: Apart from the opening line, agent turns were short for a phone call (most under about 30 words, none over about 45), with one question at a time, and the agent left room for the person to talk.
+    prompt: Apart from the opening line, agent turns were short for a phone call (most under about 25 words, none over about 40), with one question at a time and no pitch and meeting ask in the same turn.
   - id: language_mirrored
     name: Mirrored their language
-    prompt: If the person spoke Hindi or Hinglish, the agent replied in Hindi or Hinglish from then on. Pass if they only spoke English.
+    prompt: The agent replied in the language of the person's latest turn, Hindi or Hinglish when they used it and English when they switched back. Pass if they only spoke English.
   - id: details_collected
     name: Follow-up details collected
     prompt: If the person agreed to any next step, the agent confirmed a work email by reading it back, and asked for the best number or confirmed the current one. Pass if there was no next step or the person declined.
+  - id: no_slot_offers
+    name: Asked for days, not slots
+    prompt: When scheduling, the agent asked which day and part of day suited the person and never offered specific clock times or described the candidate's availability. Pass if there was no scheduling.
   - id: next_step_secured
     name: Next step secured
     prompt: The conversation ended with a concrete next step, such as a meeting window, permission to send the resume, or a referral.

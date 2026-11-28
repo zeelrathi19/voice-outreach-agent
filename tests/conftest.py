@@ -25,6 +25,7 @@ def candidate() -> Candidate:
         last_role_end="January 2026",
         facts="- builds things",
         pitch="ships",
+        intro="Quick intro: I build ML systems.",
     )
 
 

@@ -25,30 +25,25 @@ UNKNOWN_SOURCE = "Say you're not sure and that the candidate will confirm by ema
 
 def web_opening(c: Candidate) -> str:
     return (
-        f"Hi! I'm {c.name}'s AI assistant. {c.short_name} is {c.headline}. "
-        f"{_hook(c)} Thanks for trying me out. Which company are you with?"
+        f"Hi! This is {c.name}, well, an AI version of me, in my own voice. "
+        "Thanks for trying me out. Which company are you with?"
     )
 
 
 def phone_opening(lead: Lead, c: Candidate) -> str:
-    """Warm, specific and honest: who is calling, for whom, one concrete hook, then permission."""
+    """Disclosed AI twin, first person: who, a 20-second intro, then the one question."""
     first = lead.contact_name.split()[0] if lead.contact_name else ""
     if lead.language == "hi" and c.hindi_intro:
         hello = f"नमस्ते {first} जी!" if first else "नमस्ते!"
         return (
-            f"{hello} मैं {c.name} की AI assistant हूँ, उनकी तरफ़ से call कर रही हूँ। "
-            f"{c.hindi_intro.strip()} क्या आपके पास एक minute है?"
+            f"{hello} मैं {c.name} बोल रही हूँ, यानी मेरा AI version, मेरी अपनी आवाज़ में। "
+            f"{c.hindi_intro.strip()} क्या आप इस तरह के experience वाले लोगों को hire कर रहे हैं?"
         )
     hello = f"Hi {first}!" if first else "Hi there!"
     return (
-        f"{hello} I'm {c.name}'s AI assistant, calling on {c.prompt_vars()['their']} behalf. "
-        f"{c.short_name} is {c.headline}. {_hook(c)} "
-        "Do you have a minute for a quick intro?"
+        f"{hello} This is {c.name}, well, an AI version of me, calling in my own voice. "
+        f"{c.intro.strip()} Are you hiring for people with this kind of experience?"
     )
-
-
-def _hook(c: Candidate) -> str:
-    return c.hook.strip() or f"{c.short_name} {c.pitch.strip()}"
 
 
 def dynamic_variables(lead: Lead, c: Candidate, now_utc: datetime) -> dict[str, str]:
@@ -73,7 +68,7 @@ def invite_email(lead: Lead, c: Candidate, agent_link: str) -> tuple[str, str]:
     subject = f"{lead.role_hint} at {lead.company}: a 2-minute pitch from my AI agent"
     body = (
         f"Hi {who},\n\n"
-        f"I'm {c.name}, {c.headline}. {lead.why_fit}\n\n"
+        f"I'm {c.name}, {c.headline or c.intro}. {lead.why_fit}\n\n"
         "Instead of another cold email, I set up a voice agent that pitches me "
         "in about two minutes "
         f"and books a call if it's a fit. Try it here: {agent_link}\n\n"

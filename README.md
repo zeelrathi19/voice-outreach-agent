@@ -26,7 +26,7 @@ flowchart LR
 
 | Who | Does |
 |---|---|
-| Voice agent | Opens the call, says it is an AI, earns one small next step, logs the outcome |
+| Voice agent | The candidate's disclosed AI twin: introduces them, asks if they're hiring, earns an intro call |
 | Candidate | Takes every real conversation, sends resumes, attends meetings |
 | Code | Ranks leads, enforces the policy gate, dials, syncs, reports |
 | Operator | Approves each batch, reviews the weekly report, edits prompt and list |
@@ -45,7 +45,7 @@ outreach plan                             # who is callable now, and why others 
 outreach call --limit 5                   # dry run; add --confirm to dial
 outreach sync                             # pull outcomes after calls finish
 outreach invites --link <talk-to-link>    # invite emails for leads we must not cold-call
-outreach report                           # funnel, agent quality, follow-ups, feedback
+outreach report                           # funnel, credits per meeting, quality, follow-ups
 outreach export                           # contacts sheet: email, number, slot, feedback (CSV)
 ```
 
@@ -57,12 +57,14 @@ outreach export                           # contacts sheet: email, number, slot,
 agent/        system prompt, first message, analysis schema (the agent as code)
 config/       candidate facts and settings (examples committed, real files ignored)
 src/outreach/ config, models, leads, compliance, personalize, store, pipeline, report, export, cli
-docs/         architecture, playbook, compliance, setup
+docs/         spec, decisions, architecture, playbook, compliance, setup
 tests/        policy gate, leads, personalization, agent payload, reporting
 ```
 
 ## Docs
 
+- [Spec](docs/spec.md): persona, call flow, inputs and outputs, quality bar, brief template
+- [Decisions](docs/decisions.md): what was decided, why, and the trade-off
 - [Architecture](docs/architecture.md): modules, data flow, the agent as code
 - [Playbook](docs/playbook.md): rules, roles, pilot phases and success gates
 - [Compliance](docs/compliance.md): why calls are consent-first, by country

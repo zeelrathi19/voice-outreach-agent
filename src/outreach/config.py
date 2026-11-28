@@ -15,7 +15,7 @@ class AgentSettings(BaseModel):
     name: str = "candidate-outreach-agent"
     llm: str = "gemini-2.5-flash"
     temperature: float = 0.4
-    max_call_seconds: int = 240
+    max_call_seconds: int = 200
     timezone: str = "Asia/Kolkata"  # the candidate's clock, for scheduling
 
 
@@ -53,20 +53,20 @@ class Candidate(BaseModel):
     name: str
     short_name: str = ""
     pronoun: str = "they"
-    headline: str
     location: str
     work_modes: str
     notice: str
     last_role_end: str
     facts: str
-    pitch: str
-    # One spoken sentence for the opening, e.g. "She's shipped live video AI."
-    hook: str = ""
-    # The headline and hook in Hindi (Devanagari, tech words in English), for Hindi openings.
+    # Spoken intro for the opening, first person, about 20 seconds.
+    intro: str
+    # The same intro in Hindi (Devanagari, tech words in English), for leads with language=hi.
     hindi_intro: str = ""
-    # Two or three project stories the agent can tell in a sentence or two each.
-    stories: str = ""
-    availability: str = "on weekdays between 10 AM and 7 PM India time"
+    target_roles: str = "ML and AI engineering roles"
+    # One sentence on this outreach project, first person.
+    this_project: str = "I set up this voice agent for my own job search."
+    headline: str = ""  # used in email invites
+    pitch: str = ""  # used in email invites
     # Contact details are shared on calls only when the candidate has said yes.
     share_contact: bool = False
     email: str = ""
@@ -83,24 +83,23 @@ class Candidate(BaseModel):
         them, their = PRONOUNS[self.pronoun]
         return {
             **self.model_dump(),
+            "facts": self.facts.strip(),
             "them": them,
             "their": their,
             "contact_policy": self.contact_policy(),
         }
 
     def contact_policy(self) -> str:
-        n = self.short_name
         if self.share_contact and self.email:
-            phone = f" or call {self.phone}" if self.phone else ""
+            phone = f" or call me on {self.phone}" if self.phone else ""
             return (
-                f"- If they want to reach {n} directly, they can email {self.email}{phone}. "
-                "Spell the email slowly, and read the number in small groups of digits.\n"
-                f"- Still ask for their work email, so {n} can send the resume first."
+                f"- If they want to reach me directly: email {self.email}{phone}. "
+                "Spell the email slowly; read the number in small groups of digits.\n"
+                "- Still ask for their work email, so I can send my resume first."
             )
-        _, their = PRONOUNS[self.pronoun]
         return (
-            f"- If they ask for {n}'s number or email, don't give either. Say {n} will email "
-            f"them today from {their} own address, then ask for their work email and spell it back."
+            "- If they ask for my number or email, say I'll email them today from my own "
+            "address, then ask for their work email and spell it back."
         )
 
 
