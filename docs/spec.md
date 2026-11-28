@@ -65,6 +65,23 @@ unit test: AI disclosed, respected a no, stayed factual, concise, mirrored langu
 details collected, days not slots, next step secured. Any criterion under 80% in the report
 means the prompt gets reviewed before the next batch.
 
+## Review loop
+
+`outreach sync` keeps each finished conversation (gitignored) and `outreach review` reads
+them all. Each call becomes signals: words per turn, share of the talking, questions per turn,
+pauses before a reply, interruptions, repeated lines, banned phrases, and whether the flow
+steps happened (ask after a yes, agenda on a booking, email on a positive outcome). Failed
+evaluations come in with their rationale.
+
+Rules turn signals into gaps. A gap names the part of the system to change (a Flow step,
+a guardrail, a turn-taking setting), not the sentence to patch, and carries quoted evidence.
+Gaps rank by severity times how many calls show it, so one odd call doesn't drive a change.
+
+A ledger tracks each gap across reviews: open, fixed (`outreach review --fixed <id>` after
+the change is made and logged here), cleared when it stops appearing, and regressed when a
+fixed gap comes back. A regression means the fix was a patch, so the next change goes a level
+deeper. The loop is: batch, sync, review, change the top gap, log it, next batch.
+
 ## Efficiency
 
 - Turns under 25 words; prompt kept under 7,000 characters (a test enforces it).
