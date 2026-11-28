@@ -1,0 +1,19 @@
+# Copy to config/settings.yaml (gitignored) to override. Every key is optional.
+agent:
+  name: candidate-outreach-agent
+  llm: gemini-2.5-flash
+  temperature: 0.4
+  max_call_seconds: 240
+policy:
+  call_days: [Tue, Wed, Thu]          # recipient's local weekdays
+  call_windows: ["10:00-12:00", "14:30-17:00"]
+  max_attempts: 2
+  min_days_between_attempts: 3
+  daily_cap: 10
+  # Phone calls by country: "consent" = only after the person agreed to a call;
+  # "warm_or_consent" = an existing conversation (warm lead) is enough.
+  phone_rules: {IN: warm_or_consent, default: consent}
+paths:
+  leads: data/leads.csv
+  db: data/outreach.db
+  suppression: data/suppression.txt

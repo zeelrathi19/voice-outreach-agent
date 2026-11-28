@@ -1,0 +1,12 @@
+# Copy to config/candidate.yaml (gitignored) and fill in. Rendered into agent/system_prompt.md at deploy time.
+name: Alex Example
+headline: an ML engineer focused on computer vision and LLM systems
+location: Pune, India
+work_modes: remote, hybrid, or relocation for the right role
+notice: available immediately
+last_role_end: January 2026
+facts: |
+  - About 2 years building production ML: an OCR pipeline across 20+ document formats and real-time multi-camera detection with YOLO.
+  - Built offline LLM extraction with LangChain, local models and schema-validated output; previously a RAG assistant with FAISS.
+  - Strong Python and FastAPI; ships end to end, from data to API to review tools.
+pitch: ships production CV and LLM systems end to end.

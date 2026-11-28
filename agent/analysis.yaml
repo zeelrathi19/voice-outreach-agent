@@ -1,0 +1,40 @@
+# Post-call analysis. data_collection feeds the tracker; evaluation feeds the prompt-review loop.
+data_collection:
+  outcome:
+    type: string
+    enum: [meeting_booked, send_resume, referral, callback_later, not_hiring, not_interested, opt_out, gatekeeper, voicemail, no_conversation]
+    description: The single best outcome of the conversation.
+  interest_level:
+    type: integer
+    description: Interest in the candidate from 1 (none) to 5 (strong). 0 if there was no real conversation.
+  contact_email:
+    type: string
+    description: Work email the person gave for the resume or the invite, exactly as confirmed. Empty if none.
+  meeting_window:
+    type: string
+    description: Day and time window they proposed for a call with the candidate, with time zone. Empty if none.
+  referral:
+    type: string
+    description: Name and role of anyone they referred the candidate to. Empty if none.
+  objection:
+    type: string
+    description: The main reason they hesitated or declined, in under 12 words. Empty if none.
+  company_said:
+    type: string
+    description: The company name as stated in the conversation (needed for web-link calls).
+evaluation:
+  - id: ai_disclosed
+    name: AI disclosed upfront
+    prompt: The agent clearly said it was an AI assistant within its first two turns.
+  - id: respected_exit
+    name: Respected a no
+    prompt: If the person declined, was busy, or asked not to be contacted, the agent accepted it at once without pushing. Pass if they never declined.
+  - id: stayed_factual
+    name: Stayed factual
+    prompt: The agent made no claims about the candidate beyond the facts in its prompt, and invented no experience or availability.
+  - id: concise
+    name: Concise
+    prompt: Every agent turn was short (under about 30 words), and the agent spoke less than the other person overall.
+  - id: next_step_secured
+    name: Next step secured
+    prompt: The conversation ended with a concrete next step, such as a meeting window, permission to send the resume, or a referral.

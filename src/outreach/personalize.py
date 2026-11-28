@@ -1,0 +1,66 @@
+"""Per-lead context for the voice agent (dynamic variables) and the web-call invite text."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from .config import Candidate
+from .models import Lead
+
+# Defaults the agent uses when nothing is passed in, i.e. someone opened the web link.
+WEB_DEFAULTS = {
+    "channel": "web",
+    "company": "their company",
+    "contact_name": "there",
+    "role_hint": "ML engineer",
+    "why_fit": "They chose to hear the pitch; ask which company they are with.",
+    "local_time": "unknown",
+}
+
+
+def web_opening(c: Candidate) -> str:
+    return (
+        f"Hi, I'm {c.name}'s AI assistant. {c.short_name} set me up to introduce their work. "
+        "Thanks for trying me out. Which company are you with?"
+    )
+
+
+def phone_opening(lead: Lead, c: Candidate) -> str:
+    hello = f"Hi {lead.contact_name.split()[0]}" if lead.contact_name else "Hi there"
+    return (
+        f"{hello}, I'm an AI assistant calling on behalf of {c.name}, {c.headline}. "
+        f"{c.short_name} uses me as part of their job search. "
+        "Do you have a minute, or should I let you go?"
+    )
+
+
+def dynamic_variables(lead: Lead, c: Candidate, now_utc: datetime) -> dict[str, str]:
+    local = now_utc.astimezone(ZoneInfo(lead.timezone))
+    return {
+        "channel": "phone",
+        "company": lead.company,
+        "contact_name": lead.contact_name or "the hiring team",
+        "role_hint": lead.role_hint,
+        "why_fit": lead.why_fit
+        or f"{lead.company} builds in an area close to {c.short_name}'s work.",
+        "local_time": local.strftime("%A %H:%M"),
+        "opening": phone_opening(lead, c),
+    }
+
+
+def invite_email(lead: Lead, c: Candidate, agent_link: str) -> tuple[str, str]:
+    """Subject and body of the consent-first invite for leads we may not cold-call."""
+    who = lead.contact_name.split()[0] if lead.contact_name else "there"
+    subject = f"{lead.role_hint} at {lead.company}: a 2-minute pitch from my AI agent"
+    body = (
+        f"Hi {who},\n\n"
+        f"I'm {c.name}, {c.headline}. {lead.why_fit}\n\n"
+        "Instead of another cold email, I set up a voice agent that pitches me "
+        "in about two minutes "
+        f"and books a call if it's a fit. Try it here: {agent_link}\n\n"
+        "If you'd rather it called you, reply with a number and a good time. "
+        "And if now isn't right, a one-word reply is enough and I won't follow up.\n\n"
+        f"{c.short_name}"
+    )
+    return subject, body

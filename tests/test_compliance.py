@@ -1,0 +1,48 @@
+from datetime import timedelta
+
+from conftest import WED_11_IST
+
+from outreach.compliance import check, in_calling_window
+from outreach.models import Attempt, Lead, Outcome, Tier
+
+
+def test_warm_indian_lead_in_window_is_allowed(warm_in, policy):
+    assert check(warm_in, [], WED_11_IST, policy, set()).allowed
+
+
+def test_cold_us_lead_needs_consent(policy):
+    lead = Lead(
+        company="Beacon",
+        country="US",
+        timezone="America/New_York",
+        tier=Tier.COLD,
+        phone="+14155550100",
+    )
+    reasons = check(lead, [], WED_11_IST + timedelta(hours=10), policy, set()).reasons
+    assert any("consent" in r for r in reasons)
+
+
+def test_window_uses_recipient_local_time(policy):
+    assert in_calling_window(WED_11_IST, "Asia/Kolkata", policy)
+    assert not in_calling_window(WED_11_IST, "America/New_York", policy)  # 00:30 there
+
+
+def test_opt_out_is_final(warm_in, policy):
+    history = [
+        Attempt(
+            lead_key=warm_in.key, started_at=WED_11_IST - timedelta(days=9), outcome=Outcome.OPT_OUT
+        )
+    ]
+    assert "closed or opted out" in check(warm_in, history, WED_11_IST, policy, set()).reasons
+
+
+def test_spacing_and_attempt_limit(warm_in, policy):
+    recent = Attempt(
+        lead_key=warm_in.key, started_at=WED_11_IST - timedelta(days=1), outcome=Outcome.VOICEMAIL
+    )
+    reasons = check(warm_in, [recent, recent], WED_11_IST, policy, set()).reasons
+    assert "called too recently" in reasons and "attempt limit reached" in reasons
+
+
+def test_suppression_list(warm_in, policy):
+    assert not check(warm_in, [], WED_11_IST, policy, {warm_in.key}).allowed

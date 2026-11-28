@@ -1,0 +1,52 @@
+"""Feedback loop: funnel, evaluation pass rates and objections as a short markdown digest."""
+
+from __future__ import annotations
+
+from collections import Counter
+
+from .models import Attempt, Outcome
+
+
+def digest(attempts: list[Attempt]) -> str:
+    done = [a for a in attempts if a.outcome is not Outcome.PENDING]
+    talked = [a for a in done if a.duration_s >= 30 and a.outcome is not Outcome.VOICEMAIL]
+    positive = [a for a in done if a.outcome.positive]
+
+    lines = ["# Outreach report", "", "## Funnel"]
+    lines += [
+        f"- Dialled: {len(attempts)} (pending {len(attempts) - len(done)})",
+        f"- Real conversations (30s+): {len(talked)}",
+        f"- Positive (meeting, resume or referral): {len(positive)}"
+        + (f" ({len(positive) / len(talked):.0%} of conversations)" if talked else ""),
+    ]
+
+    lines += ["", "## Outcomes"]
+    lines += [f"- {o}: {n}" for o, n in Counter(a.outcome.value for a in done).most_common()]
+
+    lines += ["", "## Agent quality (evaluation pass rate)"]
+    per_criterion: dict[str, list[bool]] = {}
+    for a in done:
+        for cid, result in a.evaluation.items():
+            if result in {"success", "failure"}:
+                per_criterion.setdefault(cid, []).append(result == "success")
+    for cid, results in sorted(per_criterion.items()):
+        rate = sum(results) / len(results)
+        flag = "  <- review the prompt" if rate < 0.8 else ""
+        lines.append(f"- {cid}: {rate:.0%} of {len(results)}{flag}")
+
+    objections = Counter(a.data.get("objection") for a in done if a.data.get("objection"))
+    if objections:
+        lines += ["", "## Top objections (feed into the prompt's answers)"]
+        lines += [f"- {text} ({n})" for text, n in objections.most_common(5)]
+
+    if positive:
+        lines += ["", "## Follow up today"]
+        for a in positive:
+            extra = (
+                a.data.get("contact_email")
+                or a.data.get("meeting_window")
+                or a.data.get("referral")
+            )
+            suffix = f", {extra}" if extra else ""
+            lines.append(f"- {a.lead_key}: {a.outcome.value}{suffix}")
+    return "\n".join(lines) + "\n"

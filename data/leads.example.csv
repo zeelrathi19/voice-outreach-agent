@@ -1,0 +1,3 @@
+company,website,country,timezone,segment,stage,tier,contact_name,contact_role,phone,email,consent,role_hint,why_fit
+Acme Vision,https://acme.example,IN,Asia/Kolkata,applied_cv,seed,warm,Priya Example,Engineering Manager,+910000000000,careers@acme.example,false,CV engineer,"They run camera analytics, the same multi-camera YOLO work the candidate shipped"
+Beacon Voice,https://beacon.example,US,America/New_York,voice_ai,series_a,cold,,Founder,,jobs@beacon.example,false,ML engineer,"They build voice agents, and this outreach is itself a voice agent"
