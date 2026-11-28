@@ -35,7 +35,7 @@ def load_leads(path: Path) -> tuple[list[Lead], list[str]]:
 def score(lead: Lead) -> int:
     """Priority score: warm conversations first, then fit signals."""
     return (
-        (10 if lead.tier is Tier.WARM else 0)
+        {Tier.WARM: 10, Tier.RECRUITER: 5}.get(lead.tier, 0)
         + (3 if lead.consent else 0)
         + SEGMENT_WEIGHT.get(lead.segment, 0)
         + STAGE_WEIGHT.get(lead.stage, 0)

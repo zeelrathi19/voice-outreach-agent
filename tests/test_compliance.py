@@ -46,3 +46,20 @@ def test_spacing_and_attempt_limit(warm_in, policy):
 
 def test_suppression_list(warm_in, policy):
     assert not check(warm_in, [], WED_11_IST, policy, {warm_in.key}).allowed
+
+
+def _recruiter(phone: str = "+919800000001") -> Lead:
+    return Lead(company="Acme", tier=Tier.RECRUITER, phone=phone, contact_name="Neha")
+
+
+def test_recruiter_who_shared_number_is_callable_in_india(policy):
+    assert check(_recruiter(), [], WED_11_IST, policy, set()).allowed
+
+
+def test_no_calls_on_saturday(policy):
+    saturday = WED_11_IST + timedelta(days=3)
+    assert not check(_recruiter(), [], saturday, policy, set()).allowed
+
+
+def test_recruiters_at_one_company_are_separate_leads():
+    assert _recruiter("+919800000001").key != _recruiter("+919800000002").key

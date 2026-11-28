@@ -29,6 +29,8 @@ def build_payload(settings: Settings, c: Candidate, voice_id: str, root: Path = 
             "agent": {
                 "first_message": (root / "agent/first_message.md").read_text().strip(),
                 "language": "en",
+                # Hindi replies keep English tech words, the way Hinglish speakers talk.
+                "hinglish_mode": True,
                 "dynamic_variables": {"dynamic_variable_placeholders": placeholders},
                 "prompt": {
                     "prompt": render_prompt(c, root),
@@ -43,7 +45,7 @@ def build_payload(settings: Settings, c: Candidate, voice_id: str, root: Path = 
                 },
             },
             # Credit-lean defaults: flash TTS, patient turns, hang up on 20 s of silence.
-            "tts": {"voice_id": voice_id, "model_id": "eleven_flash_v2"},
+            "tts": {"voice_id": voice_id, "model_id": "eleven_flash_v2", "similarity_boost": 0.85},
             "turn": {
                 "turn_eagerness": "patient",
                 "speculative_turn": False,
@@ -54,7 +56,7 @@ def build_payload(settings: Settings, c: Candidate, voice_id: str, root: Path = 
             "language_presets": {
                 "hi": {
                     "overrides": {
-                        "tts": {"model_id": "eleven_flash_v2_5"},
+                        "tts": {"model_id": "eleven_flash_v2_5", "voice_id": voice_id},
                         "turn": {"soft_timeout_config": {"message": "Hmm, ek second."}},
                     }
                 }
@@ -62,6 +64,8 @@ def build_payload(settings: Settings, c: Candidate, voice_id: str, root: Path = 
             "conversation": {"max_duration_seconds": settings.agent.max_call_seconds},
         },
         "platform_settings": {
+            # Lets a batch row open the call in Hindi for leads marked language=hi.
+            "overrides": {"conversation_config_override": {"agent": {"language": True}}},
             "data_collection": analysis["data_collection"],
             "evaluation": {
                 "criteria": [

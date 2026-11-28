@@ -21,6 +21,10 @@ The cloned voice changes nothing about disclosure: the agent still says in its f
 ## 3. Languages
 English is the default. As soon as the callee speaks Hindi or Hinglish, the prompt tells the agent to call the language detection tool, which switches the call to Hindi; replies are written in Devanagari with technical words kept in English, which the multilingual voice model pronounces naturally. A regression test replays a real mid-call switch. English runs on `eleven_flash_v2`; the Hindi preset switches TTS to `eleven_flash_v2_5`.
 
+Both languages use the candidate's cloned voice. To open a call in Hindi, set `language` to `hi` on the lead and fill `hindi_intro` in `config/candidate.yaml`; the batch row then overrides the agent language for that call (the agent allows only this one override).
+
+Recruiters and HR contacts who shared their number for hiring go in the leads file with `tier` set to `recruiter`. Several recruiters can sit at one company, so they're keyed by phone number.
+
 ## 4. Spending credits carefully
 | Lever | Setting |
 |---|---|

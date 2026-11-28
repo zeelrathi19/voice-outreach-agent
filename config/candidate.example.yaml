@@ -11,6 +11,8 @@ facts: |
   - Strong Python and FastAPI; ships end to end, from data to API to review tools.
 pitch: ships production CV and LLM systems end to end.
 hook: They've shipped a production OCR pipeline and real-time video detection.  # one spoken sentence
+# Optional: the headline and hook in Hindi, for leads with language=hi.
+hindi_intro: Alex Pune में ML engineer हैं, और उन्होंने production OCR pipeline बनाई है।
 stories: |
   - OCR pipeline: reads 20+ document formats, served through FastAPI with a review tool.
   - Live video: real-time multi-camera detection with YOLO.

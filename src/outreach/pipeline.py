@@ -54,7 +54,11 @@ def dial(
     if not approved:
         return ""
     recipients = [
-        {"phone_number": lead.phone, "variables": dynamic_variables(lead, candidate, now)}
+        {
+            "phone_number": lead.phone,
+            "language": lead.language,
+            "variables": dynamic_variables(lead, candidate, now),
+        }
         for lead in approved
     ]
     batch_id = api.submit_batch(

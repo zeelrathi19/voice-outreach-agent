@@ -37,13 +37,7 @@ class ElevenLabs:
             "call_name": name,
             "agent_id": agent_id,
             "agent_phone_number_id": phone_number_id,
-            "recipients": [
-                {
-                    "phone_number": r["phone_number"],
-                    "conversation_initiation_client_data": {"dynamic_variables": r["variables"]},
-                }
-                for r in recipients
-            ],
+            "recipients": [_recipient(r) for r in recipients],
         }
         return self._req("POST", "/batch-calling/submit", json=body)["id"]
 
@@ -52,3 +46,11 @@ class ElevenLabs:
 
     def get_conversation(self, conversation_id: str) -> dict:
         return self._req("GET", f"/conversations/{conversation_id}")
+
+
+def _recipient(r: dict) -> dict:
+    """One batch row. A Hindi lead starts the call in Hindi (the agent allows this override)."""
+    data: dict = {"dynamic_variables": r["variables"]}
+    if r.get("language", "en") != "en":
+        data["conversation_config_override"] = {"agent": {"language": r["language"]}}
+    return {"phone_number": r["phone_number"], "conversation_initiation_client_data": data}

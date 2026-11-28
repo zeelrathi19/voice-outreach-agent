@@ -11,6 +11,8 @@ from pydantic import BaseModel, Field, field_validator
 class Tier(StrEnum):
     WARM = "warm"  # an existing conversation with the company
     COLD = "cold"
+    # An HR or recruiter contact who handed out their number for hiring.
+    RECRUITER = "recruiter"
 
 
 class Outcome(StrEnum):
@@ -41,7 +43,7 @@ class Outcome(StrEnum):
 
 
 class Lead(BaseModel):
-    company: str
+    company: str = ""
     website: str = ""
     country: str = "IN"
     timezone: str = "Asia/Kolkata"
@@ -56,6 +58,14 @@ class Lead(BaseModel):
     role_hint: str = "ML engineer"
     why_fit: str = ""
     source: str = ""  # where the phone number came from, told to the callee if asked
+    language: str = "en"  # "hi" opens the call in Hindi
+
+    @field_validator("language")
+    @classmethod
+    def _lang(cls, v: str) -> str:
+        if v not in {"en", "hi"}:
+            raise ValueError("language must be en or hi")
+        return v
 
     @field_validator("phone")
     @classmethod
@@ -67,6 +77,9 @@ class Lead(BaseModel):
 
     @property
     def key(self) -> str:
+        # Recruiters are people, several per company, so their number identifies them.
+        if self.tier is Tier.RECRUITER or not self.company:
+            return "hr" + self.phone.lstrip("+")
         return "".join(ch for ch in self.company.lower() if ch.isalnum())
 
 

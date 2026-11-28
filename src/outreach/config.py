@@ -62,9 +62,11 @@ class Candidate(BaseModel):
     pitch: str
     # One spoken sentence for the opening, e.g. "She's shipped live video AI."
     hook: str = ""
+    # The headline and hook in Hindi (Devanagari, tech words in English), for Hindi openings.
+    hindi_intro: str = ""
     # Two or three project stories the agent can tell in a sentence or two each.
     stories: str = ""
-    availability: str = "on weekdays between 11 AM and 6 PM India time"
+    availability: str = "on weekdays between 10 AM and 7 PM India time"
     # Contact details are shared on calls only when the candidate has said yes.
     share_contact: bool = False
     email: str = ""
@@ -92,7 +94,8 @@ class Candidate(BaseModel):
             phone = f" or call {self.phone}" if self.phone else ""
             return (
                 f"- If they want to reach {n} directly, they can email {self.email}{phone}. "
-                "Spell the email only if they ask."
+                "Spell the email slowly, and read the number in small groups of digits.\n"
+                f"- Still ask for their work email, so {n} can send the resume first."
             )
         _, their = PRONOUNS[self.pronoun]
         return (

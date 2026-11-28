@@ -94,3 +94,29 @@ def test_contacts_export_prefers_given_number(warm_in):
     assert row["email"] == "priya@acme.test" and "MLOps" in row["feedback"]
     a.data["contact_phone"] = "+919811111111"
     assert rows([a], [warm_in])[0]["phone"] == "+919811111111"
+
+
+def test_opening_uses_full_name(warm_in, candidate):
+    assert (
+        "I'm Alex Example's AI assistant"
+        in dynamic_variables(warm_in, candidate, WED_11_IST)["opening"]
+    )
+
+
+def test_hindi_lead_opens_in_hindi_and_overrides_language(warm_in, candidate):
+    from outreach.elevenlabs import _recipient
+
+    hi = warm_in.model_copy(update={"language": "hi"})
+    c = candidate.model_copy(update={"hindi_intro": "Alex एक ML engineer हैं।"})
+    opening = dynamic_variables(hi, c, WED_11_IST)["opening"]
+    assert opening.startswith("नमस्ते Priya जी!") and "AI assistant" in opening
+    row = _recipient({"phone_number": hi.phone, "language": "hi", "variables": {}})
+    assert row["conversation_initiation_client_data"]["conversation_config_override"] == {
+        "agent": {"language": "hi"}
+    }
+    assert (
+        "conversation_config_override"
+        not in _recipient({"phone_number": hi.phone, "variables": {}})[
+            "conversation_initiation_client_data"
+        ]
+    )
