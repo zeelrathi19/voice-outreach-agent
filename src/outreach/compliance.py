@@ -5,7 +5,7 @@ The rules encode a conservative reading of calling law, not legal advice:
 - UK/EU (PECR, GDPR): automated calls need consent; we treat our agent as automated.
 - India (TRAI TCCCPR): bulk commercial calling needs registered headers; we only call
   companies already in conversation with the candidate, recruiters who shared their number
-  for hiring, or people who agreed to a call.
+  for hiring, numbers a company publishes for contact, or people who agreed to a call.
 """
 
 from __future__ import annotations
@@ -61,7 +61,9 @@ def check(
         d.reasons.append("no phone number")
     if rule == "consent" and not lead.consent:
         d.reasons.append(f"{lead.country}: phone needs consent; send the web-call invite instead")
-    if rule == "warm_or_consent" and not (lead.consent or lead.tier in {Tier.WARM, Tier.RECRUITER}):
+    if rule == "warm_or_consent" and not (
+        lead.consent or lead.published_line or lead.tier in {Tier.WARM, Tier.RECRUITER}
+    ):
         d.reasons.append(f"{lead.country}: cold lead; send the web-call invite instead")
     if len(history) >= policy.max_attempts:
         d.reasons.append("attempt limit reached")

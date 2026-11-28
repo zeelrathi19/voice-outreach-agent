@@ -55,6 +55,7 @@ class Lead(BaseModel):
     phone: str = ""
     email: str = ""
     consent: bool = False
+    published_line: bool = False  # company publishes this number for contact
     role_hint: str = "ML engineer"
     why_fit: str = ""
     source: str = ""  # where the phone number came from, told to the callee if asked

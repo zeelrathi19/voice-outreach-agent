@@ -63,3 +63,10 @@ def test_no_calls_on_saturday(policy):
 
 def test_recruiters_at_one_company_are_separate_leads():
     assert _recruiter("+919800000001").key != _recruiter("+919800000002").key
+
+
+def test_published_company_line_is_callable_in_india(policy):
+    cold = Lead(company="Acme", tier=Tier.COLD, phone="+917900000000")
+    assert not check(cold, [], WED_11_IST, policy, set()).allowed
+    listed = cold.model_copy(update={"published_line": True})
+    assert check(listed, [], WED_11_IST, policy, set()).allowed

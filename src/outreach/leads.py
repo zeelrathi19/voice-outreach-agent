@@ -21,7 +21,8 @@ def load_leads(path: Path) -> tuple[list[Lead], list[str]]:
     with path.open(newline="", encoding="utf-8") as fh:
         for line_no, row in enumerate(csv.DictReader(fh), start=2):
             clean = {k: (v or "").strip() for k, v in row.items() if k}
-            clean["consent"] = clean.get("consent", "").lower() in {"true", "yes", "1"}
+            for flag in ("consent", "published_line"):
+                clean[flag] = clean.get(flag, "").lower() in {"true", "yes", "1"}
             try:
                 lead = Lead.model_validate({k: v for k, v in clean.items() if v != ""})
             except ValidationError as exc:
