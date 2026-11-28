@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -47,6 +47,8 @@ class Settings(BaseModel):
     paths: PathSettings = PathSettings()
 
 
+INTRO_WORDS_MAX = 25  # opening = hello + AI disclosure + intro + question, under ~40 words
+
 # subject -> (object, possessive)
 PRONOUNS = {"she": ("her", "her"), "he": ("him", "his"), "they": ("them", "their")}
 
@@ -60,10 +62,21 @@ class Candidate(BaseModel):
     notice: str
     last_role_end: str
     facts: str
-    # Spoken intro for the opening, first person, about 20 seconds.
+    # Spoken intro for the opening, first person, one breath: they should get a turn fast.
     intro: str
     # The same intro in Hindi (Devanagari, tech words in English), for leads with language=hi.
     hindi_intro: str = ""
+
+    @field_validator("intro")
+    @classmethod
+    def _intro_is_one_breath(cls, v: str) -> str:
+        if len(v.split()) > INTRO_WORDS_MAX:
+            raise ValueError(
+                f"intro is {len(v.split())} words; keep it to {INTRO_WORDS_MAX} so the opening"
+                " stays a few seconds and the rest comes up in conversation"
+            )
+        return v
+
     target_roles: str = "ML and AI engineering roles"
     # One sentence on this outreach project, first person.
     this_project: str = "I set up this voice agent for my own job search."

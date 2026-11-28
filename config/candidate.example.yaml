@@ -12,8 +12,7 @@ last_role_end: January 2026
 target_roles: ML engineer, AI engineer or data scientist roles
 # Spoken in the opening, first person, about 20 seconds.
 intro: >-
-  Quick intro: I'm an ML engineer from Pune with about two years in computer vision and LLMs.
-  I've shipped a production OCR pipeline and real-time video detection.
+  I'm an ML engineer in Pune, and I've shipped a production OCR pipeline and real-time video detection.
 # Optional: the intro in Hindi (Devanagari, tech words in English), for leads with language=hi.
 hindi_intro: मैं Pune से ML engineer हूँ, और मैंने production OCR pipeline बनाई है।
 this_project: this call runs on a voice agent I set up for my own job search.

@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 from conftest import WED_11_IST
 
+from outreach.config import Candidate
 from outreach.leads import load_leads, rank
 from outreach.models import Attempt, Lead, Outcome, Tier
 from outreach.personalize import dynamic_variables, invite_email
@@ -72,7 +73,8 @@ def test_digest_flags_weak_criteria():
 def test_opening_gives_intro_then_asks_if_hiring(warm_in, candidate):
     v = dynamic_variables(warm_in, candidate, WED_11_IST)
     assert "Quick intro: I build ML systems." in v["opening"]
-    assert v["opening"].endswith("Are you hiring for people with this kind of experience?")
+    assert v["opening"].endswith("Are you hiring for that kind of work?")
+    assert len(v["opening"].split()) <= 40  # they get a turn within a few seconds
 
 
 def test_contacts_export_prefers_given_number(warm_in):
@@ -141,3 +143,8 @@ def test_greeting_follows_their_clock():
     assert greeting(None) == "Hi"
     assert greeting(datetime(2026, 1, 1, 9)) == "Good morning"
     assert greeting(datetime(2026, 1, 1, 15)) == "Good afternoon"
+
+
+def test_long_intro_is_rejected(candidate):
+    with pytest.raises(ValueError, match="intro is"):
+        Candidate(**{**candidate.model_dump(), "intro": "word " * 30})

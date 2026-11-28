@@ -72,9 +72,7 @@ def dial(
     return batch_id
 
 
-def sync(
-    store: Store, api: ElevenLabs, leads: list[Lead], transcripts: Path | None = None
-) -> int:
+def sync(store: Store, api: ElevenLabs, leads: list[Lead], transcripts: Path | None = None) -> int:
     """Pull finished conversations into the log. Returns how many attempts were resolved.
 
     With `transcripts`, each finished conversation is kept as JSON for `outreach review`.

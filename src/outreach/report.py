@@ -29,9 +29,11 @@ def digest(attempts: list[Attempt], credits_per_second: float = CREDITS_PER_SECO
     lines += ["", "## Cost (estimated)"]
     lines += [
         f"- Talk time: {seconds} s, about {credits:,.0f} credits",
-        f"- Per positive outcome: {credits / len(positive):,.0f} credits" if positive
+        f"- Per positive outcome: {credits / len(positive):,.0f} credits"
+        if positive
         else "- Per positive outcome: none yet",
-        f"- Per meeting booked: {credits / meetings:,.0f} credits" if meetings
+        f"- Per meeting booked: {credits / meetings:,.0f} credits"
+        if meetings
         else "- Per meeting booked: none yet",
     ]
 

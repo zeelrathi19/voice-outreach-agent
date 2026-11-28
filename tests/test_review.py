@@ -69,6 +69,24 @@ def test_rules_catch_unhuman_turns_with_evidence():
     assert "missed-ask" in {g.id for g in missed}
 
 
+def test_real_call_shapes_are_caught():
+    opening = "Hi! " + "word " * 60 + "Are you hiring?"
+    turns = [
+        ("agent", opening, 0, False),
+        ("user", "Yes.", 23, False),
+        ("agent", "Awesome! Which day suits you?", 24, False),
+        ("user", "Tuesday.", 26, False),
+        ("agent", "Perfect. Morning or afternoon?", 27, False),
+        ("user", "Afternoon.", 29, False),
+        ("agent", "Perfect. The agenda is my work. Use info at acme dot com?", 30, False),
+        ("user", "Yes.", 32, False),
+    ]
+    payload = convo("c6", turns)
+    payload["analysis"]["data_collection_results"]["contact_email"] = {"value": "info@acme.com"}
+    ids = {g.id for g in review.find_gaps([review.signals(payload)])}
+    assert {"long-opening", "stock-phrases", "generic-inbox"} <= ids
+
+
 def test_failed_evaluations_become_gaps_and_rank_by_spread():
     calls = [
         review.signals(convo(f"c{i}", GOOD, failed={"concise": "Rambled in turn 3"}))

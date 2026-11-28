@@ -4,6 +4,7 @@ Newest first. Each entry: what was decided, why, and what it costs.
 
 | Date | Decision | Why | Trade-off |
 |---|---|---|---|
+| 2026-11-28 | First review fixes: intro capped at 25 words (validated), one fact per pitch turn, varied reactions, ask for a personal address after a shared inbox | The first real call opened with 66 words, ran at 94% agent talk, said perfect or awesome four times and settled on info@ | Less said up front; the rest comes up when they ask |
 | 2026-11-28 | Review loop with a gap ledger (`outreach review`) | Fixes should target the part of the system that caused a gap, with evidence across calls, and a fix that doesn't hold should show up as a regression | Transcripts are kept locally (gitignored); rules are heuristics, so a human reads the top gap before changing anything |
 | 2026-11-28 | Agenda step after the day is set: one-line proposal, then "anything to cover, or a first interview round?" | A meeting with a stated purpose is easier to accept and prepares the candidate | One more turn per booked call |
 | 2026-11-28 | Country, time zone and local date per call; greeting and days in their time | Calls go abroad; "Tuesday morning" must mean their morning | Prompt budget raised from 7,000 to 7,500 characters |

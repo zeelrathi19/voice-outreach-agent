@@ -25,9 +25,18 @@ WEB_DEFAULTS = {
 }
 
 COUNTRIES = {
-    "IN": "India", "US": "United States", "GB": "United Kingdom", "AE": "United Arab Emirates",
-    "SG": "Singapore", "DE": "Germany", "NL": "Netherlands", "CA": "Canada", "AU": "Australia",
-    "FR": "France", "IE": "Ireland", "SA": "Saudi Arabia",
+    "IN": "India",
+    "US": "United States",
+    "GB": "United Kingdom",
+    "AE": "United Arab Emirates",
+    "SG": "Singapore",
+    "DE": "Germany",
+    "NL": "Netherlands",
+    "CA": "Canada",
+    "AU": "Australia",
+    "FR": "France",
+    "IE": "Ireland",
+    "SA": "Saudi Arabia",
 }
 
 UNKNOWN_SOURCE = "Say you're not sure and that the candidate will confirm by email."
@@ -48,7 +57,7 @@ def greeting(local: datetime | None) -> str:
 
 
 def phone_opening(lead: Lead, c: Candidate, local: datetime | None = None) -> str:
-    """Disclosed AI twin, first person: who, a 20-second intro, then the one question."""
+    """Disclosed AI twin, first person: who, a one-breath intro, then the one question."""
     first = lead.contact_name.split()[0] if lead.contact_name else ""
     if lead.language == "hi" and c.hindi_intro:
         hello = f"नमस्ते {first} जी!" if first else "नमस्ते!"
@@ -60,7 +69,7 @@ def phone_opening(lead: Lead, c: Candidate, local: datetime | None = None) -> st
     hello = f"{hi}, {first}!" if first else f"{hi}!" if hi != "Hi" else "Hi there!"
     return (
         f"{hello} This is {c.name}'s AI twin, calling in {c.their} own voice. "
-        f"{c.intro.strip()} Are you hiring for people with this kind of experience?"
+        f"{c.intro.strip()} Are you hiring for that kind of work?"
     )
 
 

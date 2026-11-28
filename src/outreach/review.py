@@ -21,6 +21,9 @@ BANNED = ("real me", "perfect match", "ai version of", "as an ai language model"
 MEETING_WORDS = ("fifteen-minute", "15-minute", "quick call", "set up a call")
 AGENDA_WORDS = ("agenda", "interview round", "cover")
 EMAIL_WORDS = ("email", "e-mail", "@", "at the rate")
+OPENING_WORDS_LIMIT = 40
+STOCK = ("perfect", "awesome", "great to hear", "fantastic", "wonderful", "absolutely")
+GENERIC_INBOXES = ("info", "hr", "careers", "jobs", "contact", "hello", "admin", "support")
 
 
 @dataclass
@@ -42,6 +45,7 @@ class CallSignals:
     duration_s: int
     turns: list[Turn]
     failed_evals: dict[str, str] = field(default_factory=dict)  # id -> rationale
+    email: str = ""
 
     @property
     def agent_turns(self) -> list[Turn]:
@@ -83,6 +87,7 @@ def signals(convo: dict, evaluation_rationales: dict | None = None) -> CallSigna
         duration_s=int((convo.get("metadata") or {}).get("call_duration_secs") or 0),
         turns=turns,
         failed_evals=failed,
+        email=str(data.get("contact_email") or ""),
     )
 
 
@@ -110,6 +115,28 @@ def _quote(text: str, limit: int = 120) -> str:
 def long_turns(c: CallSignals) -> str | None:
     long = [t for t in c.agent_turns if t.words > WORDS_PER_TURN_LIMIT + 10]
     return _quote(long[0].text) if long else None
+
+
+def long_opening(c: CallSignals) -> str | None:
+    first = next((t for t in c.turns if t.role == "agent"), None)
+    if first and first.words > OPENING_WORDS_LIMIT:
+        return f"{first.words} words before they could speak"
+    return None
+
+
+def stock_phrases(c: CallSignals) -> str | None:
+    text = c.text()
+    hits = [w for w in STOCK if w in text]
+    count = sum(text.count(w) for w in hits)
+    return f"{count} stock words: {', '.join(hits)}" if count >= 3 else None
+
+
+def generic_inbox(c: CallSignals) -> str | None:
+    email = c.email
+    local = email.split("@")[0].lower() if "@" in email else ""
+    if local in GENERIC_INBOXES:
+        return f"invite goes to {local}@, not to the person who said yes"
+    return None
 
 
 def stacked_questions(c: CallSignals) -> str | None:
@@ -176,6 +203,37 @@ def interest_but_no_ask(c: CallSignals) -> str | None:
 
 
 RULES: list[tuple[Rule, Gap]] = [
+    (
+        long_opening,
+        Gap(
+            "long-opening",
+            "flow",
+            "Opening is a monologue before they can speak",
+            "Shorten phone_opening in personalize.py to a hello, the AI disclosure and one"
+            " permission question; move the pitch to the next turn",
+            3,
+        ),
+    ),
+    (
+        stock_phrases,
+        Gap(
+            "stock-phrases",
+            "persona",
+            "Leans on stock praise words, which sounds scripted",
+            "Add a How to talk line: acknowledge with their words or a plain okay, vary it",
+            1,
+        ),
+    ),
+    (
+        generic_inbox,
+        Gap(
+            "generic-inbox",
+            "data",
+            "Invite goes to a shared inbox, not to the person",
+            "In the email step, after a yes to a shared inbox ask once for their own address",
+            2,
+        ),
+    ),
     (
         banned_phrases,
         Gap(
