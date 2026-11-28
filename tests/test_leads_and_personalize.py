@@ -148,3 +148,16 @@ def test_greeting_follows_their_clock():
 def test_long_intro_is_rejected(candidate):
     with pytest.raises(ValueError, match="intro is"):
         Candidate(**{**candidate.model_dump(), "intro": "word " * 30})
+
+
+def test_followup_opening_asks_for_the_contact_not_a_pitch(warm_in, candidate):
+    lead = warm_in.model_copy(update={"applied_for": "Platform Engineer", "contact_name": "Asha K"})
+    v = dynamic_variables(lead, candidate, WED_11_IST)
+    assert "applied for the Platform Engineer role" in v["opening"]
+    assert v["opening"].endswith("Could I speak with Asha in HR?")
+    assert candidate.intro.strip() not in v["opening"]  # no pitch on a follow-up
+    assert v["role_hint"] == "Platform Engineer"
+    nobody = lead.model_copy(update={"contact_name": ""})
+    assert dynamic_variables(nobody, candidate, WED_11_IST)["opening"].endswith(
+        "whoever handles that hiring?"
+    )

@@ -65,6 +65,9 @@ unit test: AI disclosed, respected a no, stayed factual, concise, mirrored langu
 details collected, days not slots, next step secured. Any criterion under 80% in the report
 means the prompt gets reviewed before the next batch.
 
+## Follow-up calls
+A lead with `applied_for` set is a follow-up on an application. The opening names the role and asks for the contact (or whoever handles that hiring) instead of pitching; on the call the agent asks where the application stands, then for the 15-minute call.
+
 ## Review loop
 
 `outreach sync` keeps each finished conversation (gitignored) and `outreach review` reads

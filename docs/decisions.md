@@ -23,3 +23,4 @@ Newest first. Each entry: what was decided, why, and what it costs.
 | 2026-11-27 | Calls Mon to Fri, 10:30 to 13:00 and 14:30 to 18:00 local, max 10 a day | Business hours, away from lunch; small daily batches keep feedback tight | Fewer calls per week |
 | 2026-11-27 | English, Hindi and Hinglish with per-turn mirroring | Indian hiring teams switch languages mid-call | Hindi uses the multilingual flash model |
 | 2026-11-27 | Consent-first gate; cold or abroad leads get an email invite instead of a call | Respect and local rules on unsolicited calls | Smaller callable list |
+| 2026-11-28 | Leads with an open application (`applied_for`) get a follow-up call, not a pitch | Calling about an application already in their inbox is warmer and more credible than a cold intro | Opening asks for the named contact or whoever hires; no intro on the first turn |

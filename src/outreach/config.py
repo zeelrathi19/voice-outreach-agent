@@ -113,7 +113,7 @@ class Candidate(BaseModel):
             phone = f" or call me on {self.phone}" if self.phone else ""
             return (
                 f"- If they want to reach me directly: email {self.email}{phone}. "
-                "Spell the email slowly; read the number in small groups of digits.\n"
+                "Spell the email slowly; read the number in small groups.\n"
                 "- Still settle where to send my resume first (see Email)."
             )
         return (

@@ -58,6 +58,7 @@ class Lead(BaseModel):
     published_line: bool = False  # company publishes this number for contact
     role_hint: str = "ML engineer"
     why_fit: str = ""
+    applied_for: str = ""  # a role already applied for: the call is a follow-up, not a pitch
     source: str = ""  # where the phone number came from, told to the callee if asked
     language: str = "en"  # "hi" opens the call in Hindi
 

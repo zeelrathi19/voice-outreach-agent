@@ -66,6 +66,13 @@ def phone_opening(lead: Lead, c: Candidate, local: datetime | None = None) -> st
             f"{c.hindi_intro.strip()} क्या आप इस तरह के experience वाले लोगों को hire कर रहे हैं?"
         )
     hi = greeting(local)
+    if lead.applied_for:
+        who = f"{first} in HR" if first else "whoever handles that hiring"
+        return (
+            f"{hi}! This is {c.name}'s AI twin, calling in {c.their} own voice. "
+            f"I applied for the {lead.applied_for} role at {lead.company or 'your company'}, "
+            f"and I'm following up. Could I speak with {who}?"
+        )
     hello = f"{hi}, {first}!" if first else f"{hi}!" if hi != "Hi" else "Hi there!"
     return (
         f"{hello} This is {c.name}'s AI twin, calling in {c.their} own voice. "
@@ -88,7 +95,7 @@ def dynamic_variables(lead: Lead, c: Candidate, now_utc: datetime) -> dict[str, 
         "company": lead.company or "their company (ask which one)",
         "contact_name": lead.contact_name or "the hiring team",
         "contact_role": lead.contact_role or "unknown",
-        "role_hint": lead.role_hint,
+        "role_hint": lead.applied_for or lead.role_hint,
         "why_fit": lead.why_fit
         or f"{lead.company} builds in an area close to {c.short_name}'s work.",
         "local_time": local.strftime("%A %d %B, %H:%M"),
