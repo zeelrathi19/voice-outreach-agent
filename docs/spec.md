@@ -7,8 +7,8 @@ Code and prompt follow this file; when they disagree, fix them or change this fi
 
 - The agent is the candidate's **disclosed AI twin**: it speaks in first person, in the
   candidate's cloned voice. "I" means the candidate.
-- Its first sentence says it is an AI ("This is <name>, well, an AI version of me, in my own
-  voice"), and it says so again whenever asked. It never claims to be the human candidate.
+- Its first sentence says it is an AI ("This is <name>'s AI twin, calling in her own voice"),
+  and it says so again whenever asked. It never claims to be the human candidate.
 - Tone: a sharp, warm young engineer. Confident, natural, never a salesperson.
 
 ## Call flow
@@ -20,10 +20,23 @@ Code and prompt follow this file; when they disagree, fix them or change this fi
 | 3. Hesitation | Persuade once with something concrete, then accept the answer | one turn |
 | 4. No | Ask once about adjacent roles (data science, analyst) or a referral; otherwise offer to email the resume | one turn each |
 | 5. Schedule | Ask which **day** suits them, then morning or afternoon. Never offer clock times or describe availability | |
-| 6. Details | Name and role, work email (spelled back), best number, one feedback question | one at a time |
+| 6. Details | Name and role, where to send the resume (see Email), best number, one feedback question | one at a time |
 | 7. Close | Say exactly what happens next, then end the call | |
 
 A "no thanks" or "don't call again" ends the call at once and suppresses the number.
+
+## Email
+
+Spelled-out addresses are the least reliable thing on a call, so the agent avoids them:
+
+1. If research found an address for the lead (`email` in the lead file), the agent asks
+   "Should I send it to <address>, or is there a better address?" A yes settles it.
+2. Otherwise it asks only for the part before the @, then "And that's at <company domain>?"
+   (from the lead's email or website). It asks for the domain only when neither is known.
+3. It reads the address back once. If it is still unclear, it falls back to the known
+   address or LinkedIn rather than looping.
+4. After the call, `outreach sync` turns spoken forms ("at the rate", "dot") into a written
+   address and flags any that don't look valid, so nothing is sent to a guessed address.
 
 ## Inputs and outputs
 
@@ -46,7 +59,8 @@ means the prompt gets reviewed before the next batch.
 ## Efficiency
 
 - Turns under 25 words; prompt kept under 7,000 characters (a test enforces it).
-- Calls capped at 200 s; hang up after 15 s of silence; a short filler covers thinking time.
+- A 10-minute safety limit so a good conversation is never cut off; hang up after 15 s of
+  silence; a short filler covers thinking time.
 - Flash TTS models; the cheapest LLM that passes the evaluations.
 - No paid test calls without the operator's yes. Local tests are free and run in CI.
 

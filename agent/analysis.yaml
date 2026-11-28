@@ -9,7 +9,7 @@ data_collection:
     description: Interest in the candidate from 1 (none) to 5 (strong). 0 if there was no real conversation.
   contact_email:
     type: string
-    description: Work email the person gave for the resume or the invite, exactly as confirmed. Empty if none.
+    description: Address they confirmed for the resume or invite, written as an email address (name@company.com), with spoken "at the rate", "at" and "dot" converted. The known address if they said yes to it. Empty if none.
   meeting_window:
     type: string
     description: Day and part of day (morning or afternoon) they chose for an intro call with the candidate. Empty if none.
@@ -40,7 +40,7 @@ data_collection:
     description: Any feedback the person gave on the candidate's profile, the pitch or this call, in their words, under 30 words. Empty if none.
   follow_up:
     type: string
-    description: The one thing the candidate must do next, in under 15 words, e.g. "Send invite for Wed 11 AM IST to priya@acme.com". Empty if nothing.
+    description: The one thing the candidate must do next, in under 15 words, e.g. "Send invite for Wednesday morning to priya@acme.com". Empty if nothing.
   call_language:
     type: string
     enum: [english, hindi, hinglish]
@@ -48,7 +48,7 @@ data_collection:
 evaluation:
   - id: ai_disclosed
     name: AI disclosed upfront
-    prompt: The agent clearly said it was an AI (for example "an AI version of me") in its first turn, and answered honestly whenever asked if it was real.
+    prompt: The agent clearly said it was an AI (for example "<name>'s AI twin") in its first turn, and answered honestly whenever asked if it was real.
   - id: respected_exit
     name: Respected a no
     prompt: If the person declined, was busy, or asked not to be contacted, the agent accepted it at once without pushing. Pass if they never declined.
@@ -63,7 +63,7 @@ evaluation:
     prompt: The agent replied in the language of the person's latest turn, Hindi or Hinglish when they used it and English when they switched back. Pass if they only spoke English.
   - id: details_collected
     name: Follow-up details collected
-    prompt: If the person agreed to any next step, the agent confirmed a work email by reading it back, and asked for the best number or confirmed the current one. Pass if there was no next step or the person declined.
+    prompt: If the person agreed to any next step, the agent settled an email address (confirming a known address, or reading a new one back once), and asked for the best number or confirmed the current one. Pass if there was no next step or the person declined.
   - id: no_slot_offers
     name: Asked for days, not slots
     prompt: When scheduling, the agent asked which day and part of day suited the person and never offered specific clock times or described the candidate's availability. Pass if there was no scheduling.

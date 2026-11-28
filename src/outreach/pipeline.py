@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 from .compliance import Decision, check
 from .config import Candidate, Settings
 from .elevenlabs import ElevenLabs
+from .emails import is_valid_email, normalize_email
 from .leads import rank
 from .models import Attempt, Lead, Outcome
 from .personalize import dynamic_variables
@@ -100,6 +101,10 @@ def apply_analysis(attempt: Attempt, convo: dict) -> Attempt:
     called = ((convo.get("metadata") or {}).get("phone_call") or {}).get("external_number")
     if called:
         data["called_number"] = called
+    if data.get("contact_email"):
+        data["contact_email"] = normalize_email(str(data["contact_email"]))
+        if not is_valid_email(data["contact_email"]):
+            data["email_check"] = "unclear on the call: confirm before sending"
     evaluation = {
         k: v.get("result") for k, v in (analysis.get("evaluation_criteria_results") or {}).items()
     }

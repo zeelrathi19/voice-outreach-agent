@@ -62,6 +62,7 @@ def digest(attempts: list[Attempt], credits_per_second: float = CREDITS_PER_SECO
                 a.outcome.value,
                 d.get("contact_name_role"),
                 d.get("contact_email"),
+                d.get("email_check"),
                 d.get("meeting_window"),
                 d.get("follow_up") or d.get("referral"),
             ]

@@ -3,7 +3,7 @@ agent:
   name: candidate-outreach-agent
   llm: gemini-2.5-flash
   temperature: 0.4
-  max_call_seconds: 240
+  max_call_seconds: 600
 policy:
   call_days: [Tue, Wed, Thu]          # recipient's local weekdays
   call_windows: ["10:00-12:00", "14:30-17:00"]

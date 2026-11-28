@@ -25,7 +25,7 @@ def test_warm_ranks_first():
 
 def test_dynamic_variables_disclose_ai(warm_in, candidate):
     v = dynamic_variables(warm_in, candidate, WED_11_IST)
-    assert v["opening"].startswith("Hi Priya") and "an AI version of me" in v["opening"]
+    assert v["opening"].startswith("Hi Priya") and "AI twin" in v["opening"]
     assert v["local_time"] == "Wednesday 11:00"
 
 
@@ -98,7 +98,7 @@ def test_contacts_export_prefers_given_number(warm_in):
 
 def test_opening_uses_full_name(warm_in, candidate):
     assert (
-        "This is Alex Example, well, an AI version of me"
+        "This is Alex Example's AI twin"
         in dynamic_variables(warm_in, candidate, WED_11_IST)["opening"]
     )
 
@@ -109,7 +109,7 @@ def test_hindi_lead_opens_in_hindi_and_overrides_language(warm_in, candidate):
     hi = warm_in.model_copy(update={"language": "hi"})
     c = candidate.model_copy(update={"hindi_intro": "Alex एक ML engineer हैं।"})
     opening = dynamic_variables(hi, c, WED_11_IST)["opening"]
-    assert opening.startswith("नमस्ते Priya जी!") and "AI version" in opening
+    assert opening.startswith("नमस्ते Priya जी!") and "AI twin" in opening
     row = _recipient({"phone_number": hi.phone, "language": "hi", "variables": {}})
     assert row["conversation_initiation_client_data"]["conversation_config_override"] == {
         "agent": {"language": "hi"}

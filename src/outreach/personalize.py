@@ -18,6 +18,8 @@ WEB_DEFAULTS = {
     "why_fit": "They chose to hear the pitch; ask which company they are with.",
     "local_time": "unknown",
     "number_source": "They opened the web link themselves, so no number was used.",
+    "known_email": "none",
+    "email_domain": "none",
 }
 
 UNKNOWN_SOURCE = "Say you're not sure and that the candidate will confirm by email."
@@ -25,7 +27,7 @@ UNKNOWN_SOURCE = "Say you're not sure and that the candidate will confirm by ema
 
 def web_opening(c: Candidate) -> str:
     return (
-        f"Hi! This is {c.name}, well, an AI version of me, in my own voice. "
+        f"Hi! This is {c.name}'s AI twin, in {c.their} own voice. "
         "Thanks for trying me out. Which company are you with?"
     )
 
@@ -36,14 +38,22 @@ def phone_opening(lead: Lead, c: Candidate) -> str:
     if lead.language == "hi" and c.hindi_intro:
         hello = f"नमस्ते {first} जी!" if first else "नमस्ते!"
         return (
-            f"{hello} मैं {c.name} बोल रही हूँ, यानी मेरा AI version, मेरी अपनी आवाज़ में। "
+            f"{hello} मैं {c.name} की AI twin बोल रही हूँ, उन्हीं की आवाज़ में। "
             f"{c.hindi_intro.strip()} क्या आप इस तरह के experience वाले लोगों को hire कर रहे हैं?"
         )
     hello = f"Hi {first}!" if first else "Hi there!"
     return (
-        f"{hello} This is {c.name}, well, an AI version of me, calling in my own voice. "
+        f"{hello} This is {c.name}'s AI twin, calling in {c.their} own voice. "
         f"{c.intro.strip()} Are you hiring for people with this kind of experience?"
     )
+
+
+def email_domain(lead: Lead) -> str:
+    """The domain to suggest for a new address: the known email's, else the website's."""
+    if "@" in lead.email:
+        return lead.email.split("@", 1)[1].lower()
+    host = lead.website.split("//")[-1].split("/")[0].lower()
+    return host.removeprefix("www.")
 
 
 def dynamic_variables(lead: Lead, c: Candidate, now_utc: datetime) -> dict[str, str]:
@@ -58,6 +68,8 @@ def dynamic_variables(lead: Lead, c: Candidate, now_utc: datetime) -> dict[str, 
         or f"{lead.company} builds in an area close to {c.short_name}'s work.",
         "local_time": local.strftime("%A %H:%M"),
         "number_source": lead.source or UNKNOWN_SOURCE,
+        "known_email": lead.email or "none",
+        "email_domain": email_domain(lead) or "none",
         "opening": phone_opening(lead, c),
     }
 

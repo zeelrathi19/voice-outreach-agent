@@ -4,12 +4,15 @@ Newest first. Each entry: what was decided, why, and what it costs.
 
 | Date | Decision | Why | Trade-off |
 |---|---|---|---|
+| 2026-11-28 | Opening says "<name>'s AI twin" instead of "an AI version of me" | The old line sounded awkward; disclosure itself stays | |
+| 2026-11-28 | Call limit raised from 200 s to 600 s | A conversation that is going well should never be cut off | A stuck call costs more; the 15 s silence hang-up still ends dead calls |
+| 2026-11-28 | Confirm a researched email instead of asking callers to spell one | Spelled addresses mis-transcribe; a yes to a known address is reliable | Needs an address or domain per lead; sync flags unclear ones |
 | 2026-11-28 | Report shows estimated credits per positive outcome and per meeting | Return on spend is the number that decides whether to scale | Uses a measured rate (about 8 credits per second), not the bill |
 | 2026-11-28 | Agent speaks as the candidate's disclosed AI twin, in first person | More personal and authentic than a third-party assistant | Must disclose in the first sentence and whenever asked; never passes as the human |
 | 2026-11-28 | Pitch first, then "are you hiring for this?", not discovery questions | Fitting a profile to their needs on the fly sounded generic and slow | Less tailored opening; one or two matching facts follow their answer |
 | 2026-11-28 | Scheduling asks for a day and morning or afternoon only | Offering exact slots sounded scripted and over-committed the candidate | The candidate confirms the exact time by email |
 | 2026-11-28 | Experience stated as about two years in AI and ML, including an internship | Accurate to the resume; avoids overstating | |
-| 2026-11-28 | Faster turns: speculative turn, 6 s turn timeout, 1.5 s filler, 200 s cap | Long pauses broke the conversational feel and cost credits | Slightly higher chance of talking over a slow speaker |
+| 2026-11-28 | Faster turns: speculative turn, 6 s turn timeout, 1.5 s filler | Long pauses broke the conversational feel and cost credits | Slightly higher chance of talking over a slow speaker |
 | 2026-11-28 | Office numbers a company publishes on its own site are callable in India (`published_line`) | The company invites contact on that line | Gatekeepers answer; the agent asks once for the hiring team |
 | 2026-11-27 | Calls Mon to Fri, 10:30 to 13:00 and 14:30 to 18:00 local, max 10 a day | Business hours, away from lunch; small daily batches keep feedback tight | Fewer calls per week |
 | 2026-11-27 | English, Hindi and Hinglish with per-turn mirroring | Indian hiring teams switch languages mid-call | Hindi uses the multilingual flash model |

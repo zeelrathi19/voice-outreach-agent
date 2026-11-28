@@ -15,7 +15,7 @@ class AgentSettings(BaseModel):
     name: str = "candidate-outreach-agent"
     llm: str = "gemini-2.5-flash"
     temperature: float = 0.4
-    max_call_seconds: int = 200
+    max_call_seconds: int = 600
     timezone: str = "Asia/Kolkata"  # the candidate's clock, for scheduling
 
 
@@ -78,6 +78,10 @@ class Candidate(BaseModel):
         if self.pronoun not in PRONOUNS:
             raise ValueError(f"pronoun must be one of {sorted(PRONOUNS)}")
 
+    @property
+    def their(self) -> str:
+        return PRONOUNS[self.pronoun][1]
+
     def prompt_vars(self) -> dict[str, str]:
         """Everything the ${...} placeholders in agent/system_prompt.md can use."""
         them, their = PRONOUNS[self.pronoun]
@@ -95,11 +99,11 @@ class Candidate(BaseModel):
             return (
                 f"- If they want to reach me directly: email {self.email}{phone}. "
                 "Spell the email slowly; read the number in small groups of digits.\n"
-                "- Still ask for their work email, so I can send my resume first."
+                "- Still settle where to send my resume first (see Email)."
             )
         return (
             "- If they ask for my number or email, say I'll email them today from my own "
-            "address, then ask for their work email and spell it back."
+            "address, then settle where to send it (see Email)."
         )
 
 
