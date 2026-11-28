@@ -56,7 +56,7 @@ outreach report                           # funnel, agent quality, follow-ups
 agent/        system prompt, first message, analysis schema (the agent as code)
 config/       candidate facts and settings (examples committed, real files ignored)
 src/outreach/ config, models, leads, compliance, personalize, store, pipeline, report, cli
-docs/         architecture, playbook (rules, roles, pilot), compliance
+docs/         architecture, playbook, compliance, setup
 tests/        policy gate, leads, personalization, agent payload, reporting
 ```
 
@@ -65,6 +65,7 @@ tests/        policy gate, leads, personalization, agent payload, reporting
 - [Architecture](docs/architecture.md): modules, data flow, the agent as code
 - [Playbook](docs/playbook.md): rules, roles, pilot phases and success gates
 - [Compliance](docs/compliance.md): why calls are consent-first, by country
+- [Setup](docs/setup.md): phone line, voice clone, languages and credit use
 
 ## License
 

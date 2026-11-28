@@ -17,7 +17,7 @@ from .personalize import WEB_DEFAULTS, web_opening
 
 def render_prompt(c: Candidate, root: Path = ROOT) -> str:
     text = (root / "agent/system_prompt.md").read_text()
-    return Template(text).substitute(c.model_dump())
+    return Template(text).substitute(c.prompt_vars())
 
 
 def build_payload(settings: Settings, c: Candidate, voice_id: str, root: Path = ROOT) -> dict:
@@ -33,14 +33,32 @@ def build_payload(settings: Settings, c: Candidate, voice_id: str, root: Path = 
                 "prompt": {
                     "prompt": render_prompt(c, root),
                     "llm": settings.agent.llm,
+                    "timezone": settings.agent.timezone,
                     "temperature": settings.agent.temperature,
                     "built_in_tools": {
                         "end_call": _system_tool("end_call"),
                         "voicemail_detection": _system_tool("voicemail_detection"),
+                        "language_detection": _system_tool("language_detection"),
                     },
                 },
             },
-            "tts": {"voice_id": voice_id},
+            # Credit-lean defaults: flash TTS, patient turns, hang up on 20 s of silence.
+            "tts": {"voice_id": voice_id, "model_id": "eleven_flash_v2"},
+            "turn": {
+                "turn_eagerness": "patient",
+                "speculative_turn": False,
+                "silence_end_call_timeout": 20,
+                "soft_timeout_config": {"timeout_seconds": 3, "message": "Mm, one second."},
+            },
+            # Hindi and Hinglish: the language tool switches mid-call; flash v2.5 speaks Hindi.
+            "language_presets": {
+                "hi": {
+                    "overrides": {
+                        "tts": {"model_id": "eleven_flash_v2_5"},
+                        "turn": {"soft_timeout_config": {"message": "Hmm, ek second."}},
+                    }
+                }
+            },
             "conversation": {"max_duration_seconds": settings.agent.max_call_seconds},
         },
         "platform_settings": {

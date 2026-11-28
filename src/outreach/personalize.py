@@ -16,12 +16,16 @@ WEB_DEFAULTS = {
     "role_hint": "ML engineer",
     "why_fit": "They chose to hear the pitch; ask which company they are with.",
     "local_time": "unknown",
+    "number_source": "They opened the web link themselves, so no number was used.",
 }
+
+UNKNOWN_SOURCE = "Say you're not sure and that the candidate will confirm by email."
 
 
 def web_opening(c: Candidate) -> str:
     return (
-        f"Hi, I'm {c.name}'s AI assistant. {c.short_name} set me up to introduce their work. "
+        f"Hi, I'm {c.name}'s AI assistant. {c.short_name} set me up to introduce "
+        f"{c.prompt_vars()['their']} work. "
         "Thanks for trying me out. Which company are you with?"
     )
 
@@ -29,9 +33,9 @@ def web_opening(c: Candidate) -> str:
 def phone_opening(lead: Lead, c: Candidate) -> str:
     hello = f"Hi {lead.contact_name.split()[0]}" if lead.contact_name else "Hi there"
     return (
-        f"{hello}, I'm an AI assistant calling on behalf of {c.name}, {c.headline}. "
-        f"{c.short_name} uses me as part of their job search. "
-        "Do you have a minute, or should I let you go?"
+        f"{hello}, this is {c.short_name}'s AI assistant. {c.name} is {c.headline}, "
+        f"looking for {c.prompt_vars()['their']} next role, and I'm making a quick intro. "
+        "Is now an okay time for a minute?"
     )
 
 
@@ -45,6 +49,7 @@ def dynamic_variables(lead: Lead, c: Candidate, now_utc: datetime) -> dict[str, 
         "why_fit": lead.why_fit
         or f"{lead.company} builds in an area close to {c.short_name}'s work.",
         "local_time": local.strftime("%A %H:%M"),
+        "number_source": lead.source or UNKNOWN_SOURCE,
         "opening": phone_opening(lead, c),
     }
 

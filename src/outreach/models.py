@@ -55,6 +55,7 @@ class Lead(BaseModel):
     consent: bool = False
     role_hint: str = "ML engineer"
     why_fit: str = ""
+    source: str = ""  # where the phone number came from, told to the callee if asked
 
     @field_validator("phone")
     @classmethod

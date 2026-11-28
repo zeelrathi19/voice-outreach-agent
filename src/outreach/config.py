@@ -16,6 +16,7 @@ class AgentSettings(BaseModel):
     llm: str = "gemini-2.5-flash"
     temperature: float = 0.4
     max_call_seconds: int = 240
+    timezone: str = "Asia/Kolkata"  # the candidate's clock, for scheduling
 
 
 class PolicySettings(BaseModel):
@@ -44,9 +45,14 @@ class Settings(BaseModel):
     paths: PathSettings = PathSettings()
 
 
+# subject -> (object, possessive)
+PRONOUNS = {"she": ("her", "her"), "he": ("him", "his"), "they": ("them", "their")}
+
+
 class Candidate(BaseModel):
     name: str
     short_name: str = ""
+    pronoun: str = "they"
     headline: str
     location: str
     work_modes: str
@@ -54,10 +60,41 @@ class Candidate(BaseModel):
     last_role_end: str
     facts: str
     pitch: str
+    availability: str = "on weekdays between 11 AM and 6 PM India time"
+    # Contact details are shared on calls only when the candidate has said yes.
+    share_contact: bool = False
+    email: str = ""
+    phone: str = ""
 
     def model_post_init(self, _context) -> None:
         if not self.short_name:
             self.short_name = self.name.split()[0]
+        if self.pronoun not in PRONOUNS:
+            raise ValueError(f"pronoun must be one of {sorted(PRONOUNS)}")
+
+    def prompt_vars(self) -> dict[str, str]:
+        """Everything the ${...} placeholders in agent/system_prompt.md can use."""
+        them, their = PRONOUNS[self.pronoun]
+        return {
+            **self.model_dump(),
+            "them": them,
+            "their": their,
+            "contact_policy": self.contact_policy(),
+        }
+
+    def contact_policy(self) -> str:
+        n = self.short_name
+        if self.share_contact and self.email:
+            phone = f" or call {self.phone}" if self.phone else ""
+            return (
+                f"- If they want to reach {n} directly, they can email {self.email}{phone}. "
+                "Spell the email only if they ask."
+            )
+        _, their = PRONOUNS[self.pronoun]
+        return (
+            f"- If they ask for {n}'s number or email, say {n} will email them today "
+            f"from {their} own address, and collect their work email."
+        )
 
 
 def _read_yaml(path: Path) -> dict:

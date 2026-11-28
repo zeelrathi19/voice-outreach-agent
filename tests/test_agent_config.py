@@ -15,3 +15,15 @@ def test_payload_has_analysis_and_placeholders(candidate):
     assert "opening" in agent["dynamic_variables"]["dynamic_variable_placeholders"]
     criteria = {c["id"] for c in payload["platform_settings"]["evaluation"]["criteria"]}
     assert {"ai_disclosed", "respected_exit"} <= criteria
+
+
+def test_contact_details_stay_private_until_allowed(candidate):
+    hidden = candidate.model_copy(update={"email": "a@example.test"})
+    assert "a@example.test" not in render_prompt(hidden)
+    shared = hidden.model_copy(update={"share_contact": True})
+    assert "a@example.test" in render_prompt(shared)
+
+
+def test_pronouns_render(candidate):
+    she = candidate.model_copy(update={"pronoun": "she"})
+    assert "her next role" in render_prompt(she)
