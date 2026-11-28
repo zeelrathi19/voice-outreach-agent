@@ -20,6 +20,8 @@ flowchart LR
     A --> S[sync outcomes + evaluations]
     S --> DB[(SQLite log)]
     DB --> P[report: funnel, quality, follow-ups]
+    S --> RV[review: gaps, evidence, ledger]
+    RV -. structural fix .-> A
     P -. prompt and list changes .-> L
     P -. prompt changes .-> A
 ```
@@ -44,6 +46,7 @@ outreach agent --voice-id <id> --deploy   # create or update it on ElevenLabs
 outreach plan                             # who is callable now, and why others are not
 outreach call --limit 5                   # dry run; add --confirm to dial
 outreach sync                             # pull outcomes after calls finish
+outreach review                           # rank gaps across calls, track fixes and regressions
 outreach invites --link <talk-to-link>    # invite emails for leads we must not cold-call
 outreach report                           # funnel, credits per meeting, quality, follow-ups
 outreach export                           # contacts sheet: email, number, slot, feedback (CSV)

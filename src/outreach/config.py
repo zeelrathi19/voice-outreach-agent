@@ -34,6 +34,8 @@ class PathSettings(BaseModel):
     leads: Path = Path("data/leads.csv")
     db: Path = Path("data/outreach.db")
     suppression: Path = Path("data/suppression.txt")
+    transcripts: Path = Path("data/transcripts")
+    reviews: Path = Path("data/reviews")
 
     def resolve(self, root: Path) -> PathSettings:
         return PathSettings(**{k: root / v for k, v in self.model_dump().items()})

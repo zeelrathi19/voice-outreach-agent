@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 from .compliance import Decision, check
 from .config import Candidate, Settings
@@ -70,8 +72,13 @@ def dial(
     return batch_id
 
 
-def sync(store: Store, api: ElevenLabs, leads: list[Lead]) -> int:
-    """Pull finished conversations into the log. Returns how many attempts were resolved."""
+def sync(
+    store: Store, api: ElevenLabs, leads: list[Lead], transcripts: Path | None = None
+) -> int:
+    """Pull finished conversations into the log. Returns how many attempts were resolved.
+
+    With `transcripts`, each finished conversation is kept as JSON for `outreach review`.
+    """
     phone_to_key = {lead.phone: lead.key for lead in leads if lead.phone}
     batches: dict[str, dict] = {}
     resolved = 0
@@ -87,6 +94,9 @@ def sync(store: Store, api: ElevenLabs, leads: list[Lead]) -> int:
             convo = api.get_conversation(attempt.conversation_id)
             if convo.get("status") not in {"done", "failed"}:
                 continue
+            if transcripts:
+                transcripts.mkdir(parents=True, exist_ok=True)
+                (transcripts / f"{attempt.conversation_id}.json").write_text(json.dumps(convo))
             attempt = apply_analysis(attempt, convo)
         if attempt.outcome is not Outcome.PENDING:
             store.update(row_id, attempt)

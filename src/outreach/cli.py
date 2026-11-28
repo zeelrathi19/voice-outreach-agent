@@ -1,4 +1,4 @@
-"""Command line: `outreach plan | agent | call | sync | invites | report | export`.
+"""Command line: `outreach plan | agent | call | sync | review | invites | report | export`.
 
 Nothing is dialled without `call --confirm`. Plans and dry runs are the default.
 """
@@ -11,7 +11,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import pipeline
+from . import pipeline, review
 from .agent_config import build_payload
 from .config import env, load_candidate, load_settings
 from .elevenlabs import ElevenLabs
@@ -33,6 +33,8 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--limit", type=int, default=5)
     c.add_argument("--confirm", action="store_true", help="actually place the calls")
     sub.add_parser("sync", help="pull finished call outcomes from ElevenLabs")
+    r = sub.add_parser("review", help="read saved calls, rank gaps, track them across reviews")
+    r.add_argument("--fixed", metavar="GAP_ID", help="mark a gap fixed after changing the system")
     i = sub.add_parser(
         "invites", help="print web-call invite emails for leads we must not cold-call"
     )
@@ -86,7 +88,23 @@ def main(argv: list[str] | None = None) -> int:
 
     elif args.cmd == "sync":
         api = ElevenLabs(env("ELEVENLABS_API_KEY"))
-        print(f"resolved {pipeline.sync(store, api, leads)} attempts")
+        resolved = pipeline.sync(store, api, leads, settings.paths.transcripts)
+        print(f"resolved {resolved} attempts")
+
+    elif args.cmd == "review":
+        ledger_path = settings.paths.reviews / "ledger.json"
+        if args.fixed:
+            review.mark_fixed(ledger_path, args.fixed)
+            print(f"marked {args.fixed} fixed; the next review shows it as regressed if it recurs")
+            return 0
+        files = sorted(settings.paths.transcripts.glob("*.json"))
+        calls = [review.signals(json.loads(f.read_text())) for f in files]
+        gaps = review.find_gaps(calls)
+        ledger = review.update_ledger(ledger_path, gaps, now.date())
+        text = review.render(calls, gaps, ledger, now.date())
+        out = settings.paths.reviews / f"review-{now.date().isoformat()}.md"
+        out.write_text(text)
+        print(text)
 
     elif args.cmd == "invites":
         callable_keys = {
